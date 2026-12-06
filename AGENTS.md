@@ -222,12 +222,11 @@ Linux builds run directly on the runner (no Docker container). `build.yml` の l
 `sourcegit-scm/sourcegit` の定期 cherry-pick を維持する。実バグ・回帰は upstream との差異をコメントして修正し、単なるローカルのスタイル変更は upstream へ提案する。Komorebi 固有の設計（通知、ツールバー、SSH key picker、CodeCommit、AI provider、logger、名前空間・コメント・collection expression）は保持する。同期時は適用・却下・保留と理由を SHA 単位で記録し、繰り返す bot 指摘はまとめて回答する。同期手順は [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)、意図的な乖離の一覧は [DIVERGE.md](DIVERGE.md) を参照する。
 ## ドメイン移行（2026-07 開始・期限 2027/05/31）
 
-屋号を **Kagayoi** に統一したため、配信ドメインを `nephilim.jp` から `kagayoi.com` へ移行中。方針の全体像はユーザーグローバルの `AGENTS.md` §屋号とドメイン を参照する。
+屋号を **Kagayoi** に統一したため、配信ドメインを `nephilim.jp` から `kagayoi.com` へ移行した。方針の全体像はユーザーグローバルの `AGENTS.md` §屋号とドメイン を参照する。
 
-- **旧ドメイン `nephilim.jp` はレジストラで廃止申請済みで 2027/05/31 に失効する**（延長しない）。それまでに出荷済みバイナリを新ドメインへ移行しきる。
-- 旧ホストの Worker route / custom domain は**期限まで消さない**。消すと出荷済みアプリの自動更新が止まる。
-- `nephilim.jp` の Redirect Rules は `/` だけを 301 する。`releases.*.json` / `*.nupkg` / `*-Setup.exe` は転送せず R2 が配信を続ける。
-- 配信は `komorebi.kagayoi.com`（R2 `komorebi-updates`）。旧 `komorebi.nephilim.jp` は route に併記して残してある。
+- **旧ドメイン `nephilim.jp` は 2026-12-06 に Cloudflare から削除済み**。旧ホストの配信（更新・ダウンロード・301）は終了した。
+- 旧ホストの Worker route / custom domain も、ゾーンごと無くなっている。旧ホストへ更新確認する出荷済みバイナリは、更新できない。
+- 現行の配信は `komorebi.kagayoi.com`（R2 `komorebi-updates`）。
 
 ### ローカルリリースの実行
 
