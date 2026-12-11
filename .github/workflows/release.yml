@@ -56,52 +56,25 @@ jobs:
     name: Build
     uses: ./.github/workflows/build.yml
     secrets: inherit
-  version:
-    needs: guard
-    name: Prepare version string
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      tag: ${{ steps.version.outputs.tag }}
-    steps:
-      - name: Checkout sources
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git init .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
-          git checkout --detach FETCH_HEAD
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" submodule update --init --recursive
-        working-directory: ${{ github.workspace }}
-      - name: Output version string
-        id: version
-        run: |
-          version=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$version" >> "$GITHUB_OUTPUT"
+  # 版は guard がタグと Directory.Build.props の一致を確認した値を使う。
   package:
-    needs: [build, version]
+    needs: [build, guard]
     name: Package
     uses: ./.github/workflows/package.yml
     secrets: inherit
     with:
-      version: ${{ needs.version.outputs.version }}
+      version: ${{ needs.guard.outputs.version }}
       build-attempts: ${{ toJSON(needs.build.outputs) }}
   velopack:
-    needs: [build, version]
+    needs: [build, guard]
     name: Velopack
     uses: ./.github/workflows/velopack.yml
     secrets: inherit
     with:
-      version: ${{ needs.version.outputs.version }}
+      version: ${{ needs.guard.outputs.version }}
       build-attempts: ${{ toJSON(needs.build.outputs) }}
   r2-upload:
-    needs: [build, package, velopack, version]
+    needs: [build, package, velopack, guard]
     name: R2 Upload
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -182,7 +155,7 @@ jobs:
         run: ls -lh packages/
       - name: Verify final packages before upload
         env:
-          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_VERSION: ${{ needs.guard.outputs.version }}
           RELEASE_SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
