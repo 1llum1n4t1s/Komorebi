@@ -2,6 +2,7 @@
 #nullable disable warnings
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -48,7 +49,13 @@ public class Welcome : ObservableObject
     public Welcome()
     {
         Refresh();
+        Preferences.Instance.PropertyChanged += OnPreferencesPropertyChanged;
     }
+
+    /// <summary>
+    /// 状態確認の中断トークン。設定で状態確認を無効にしたときに中断し、再作成される（上流 b6850426）。
+    /// </summary>
+    public CancellationToken StatusCheckCancellationToken => _statusCheckCancellation.Token;
 
     /// <summary>
     /// リポジトリツリーの表示を更新する。検索フィルタに応じて可視性を設定し、行リストを再構築する。
@@ -85,14 +92,47 @@ public class Welcome : ObservableObject
 
         _isUpdatingStatus = true;
 
-        // 列挙中のコレクション変更を回避するためコピーを作成
-        List<RepositoryNode> nodes = [];
-        nodes.AddRange(Preferences.Instance.RepositoryNodes);
+        try
+        {
+            // 列挙中のコレクション変更を回避するためコピーを作成
+            List<RepositoryNode> nodes = [];
+            nodes.AddRange(Preferences.Instance.RepositoryNodes);
 
-        foreach (var node in nodes)
-            await node.UpdateStatusAsync(force, token);
+            foreach (var node in nodes)
+                await node.UpdateStatusAsync(force, token);
+        }
+        finally
+        {
+            _isUpdatingStatus = false;
+        }
+    }
 
-        _isUpdatingStatus = false;
+    /// <summary>
+    /// 「Welcome 画面を開いたときに状態を確認する」設定の変更に追従する。
+    /// 有効化で確認を始め、無効化で実行中の確認を中断する。
+    /// </summary>
+    private async void OnPreferencesPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(Preferences.CheckRepositoryStatusOnWelcome))
+            return;
+
+        if (Preferences.Instance.CheckRepositoryStatusOnWelcome)
+        {
+            while (_isUpdatingStatus)
+                await Task.Delay(50);
+
+            if (!Preferences.Instance.CheckRepositoryStatusOnWelcome)
+                return;
+
+            await UpdateStatusAsync(false, _statusCheckCancellation.Token);
+        }
+        else
+        {
+            var old = _statusCheckCancellation;
+            _statusCheckCancellation = new CancellationTokenSource();
+            old.Cancel();
+            old.Dispose();
+        }
     }
 
     /// <summary>
@@ -415,4 +455,5 @@ public class Welcome : ObservableObject
 
     private string _searchFilter = string.Empty;
     private bool _isUpdatingStatus = false;
+    private CancellationTokenSource _statusCheckCancellation = new();
 }

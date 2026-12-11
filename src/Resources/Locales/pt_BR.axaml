@@ -1365,4 +1365,14 @@ Motivo: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Definir URL de push</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL de push:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Selecione pelo menos uma linha alterada.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Verificar o status dos repositórios ao abrir a página de boas-vindas</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Atualizar status</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página de boas-vindas</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Fixar ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Desafixar ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANCHES FIXADOS</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Links de issues</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NENHUM LINK DE ISSUE ENCONTRADO NA MENSAGEM DE COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Ir para a linha</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
 </ResourceDictionary>

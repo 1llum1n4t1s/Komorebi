@@ -1365,4 +1365,14 @@
   <x:String x:Key="Text.SetPushUrl">Установити URL надсилання</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL надсилання:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Виберіть принаймні один змінений рядок.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Перевіряти стан репозиторіїв під час відкриття сторінки привітання</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Оновити стан</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Перевіряти стан репозиторіїв під час відкриття сторінки привітання</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Закріпити ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Відкріпити ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">ЗАКРІПЛЕНІ ГІЛКИ</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Посилання на задачі</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">У ПОВІДОМЛЕННІ КОМІТУ НЕМАЄ ПОСИЛАНЬ НА ЗАДАЧІ</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Перейти до рядка</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ряд. {0} - {1}</x:String>
 </ResourceDictionary>

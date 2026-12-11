@@ -24,7 +24,7 @@ public class QueryRepositoryStatusTests
             var unborn = await new QueryRepositoryStatus(repo).GetResultAsync();
             Assert.NotNull(unborn);
             Assert.Equal("main", unborn.CurrentBranch);
-            Assert.Equal(0, unborn.LocalChanges);
+            Assert.False(unborn.HasLocalChanges);
 
             var trackedFile = Path.Combine(repo, "tracked.txt");
             File.WriteAllText(trackedFile, "tracked content");
@@ -58,7 +58,7 @@ public class QueryRepositoryStatusTests
                 Assert.Equal("main", status.CurrentBranch);
                 Assert.Equal(1, status.Ahead);
                 Assert.Equal(1, status.Behind);
-                Assert.Equal(0, status.LocalChanges);
+                Assert.False(status.HasLocalChanges);
                 Assert.StartsWith("--no-optional-locks status ", command.Args);
                 Assert.Equal(indexBefore, File.ReadAllBytes(indexPath));
             }
@@ -69,7 +69,7 @@ public class QueryRepositoryStatusTests
             var detached = await new QueryRepositoryStatus(repo).GetResultAsync();
             Assert.NotNull(detached);
             Assert.Equal($"({sha[..10]})", detached.CurrentBranch);
-            Assert.Equal(1, detached.LocalChanges);
+            Assert.True(detached.HasLocalChanges);
             Assert.Null(await new QueryRepositoryStatus(root).GetResultAsync());
         }
         finally
@@ -99,22 +99,22 @@ public class QueryRepositoryStatusTests
         Assert.Equal(branch, status.CurrentBranch);
         Assert.Equal(ahead, status.Ahead);
         Assert.Equal(behind, status.Behind);
-        Assert.Equal(0, status.LocalChanges);
+        Assert.False(status.HasLocalChanges);
     }
 
     [Theory]
-    [InlineData("# branch.oid (initial)\0# branch.head main\0", "main", 0)]
-    [InlineData("# branch.oid abcdef1234567890\0# branch.head (detached)\0? new\nfile\0", "(abcdef1234)", 1)]
-    [InlineData("# branch.oid abcdef1234567890\0# branch.head main\0? new\0", "main", 1)]
-    public void ParseOutput_HandlesUnbornDetachedAndUntracked(string output, string branch, int count)
+    [InlineData("# branch.oid (initial)\0# branch.head main\0", "main", false)]
+    [InlineData("# branch.oid abcdef1234567890\0# branch.head (detached)\0? new\nfile\0", "(abcdef1234)", true)]
+    [InlineData("# branch.oid abcdef1234567890\0# branch.head main\0? new\0", "main", true)]
+    public void ParseOutput_HandlesUnbornDetachedAndUntracked(string output, string branch, bool hasChanges)
     {
         var status = QueryRepositoryStatus.ParseOutput(output);
         Assert.Equal(branch, status.CurrentBranch);
-        Assert.Equal(count, status.LocalChanges);
+        Assert.Equal(hasChanges, status.HasLocalChanges);
     }
 
     [Fact]
-    public void ParseOutput_CountsRenameOnceAndKeepsHeaderLikeSourcePath()
+    public void ParseOutput_DetectsRenameAndKeepsHeaderLikeSourcePath()
     {
         var output = "# branch.oid abcdef1234567890\0# branch.head main\0# branch.upstream origin/main\0# branch.ab +2 -3\0" +
             "2 R. N... 100644 100644 100644 abc def R100 renamed\0# branch.head fake\0" +
@@ -123,6 +123,6 @@ public class QueryRepositoryStatusTests
         Assert.Equal("main", status.CurrentBranch);
         Assert.Equal(2, status.Ahead);
         Assert.Equal(3, status.Behind);
-        Assert.Equal(3, status.LocalChanges);
+        Assert.True(status.HasLocalChanges);
     }
 }

@@ -264,7 +264,6 @@ public class RebaseInProgress : InProgressContext
             HeadName = HeadName["refs/tags/".Length..];
 
         var stoppedSHAPath = Path.Combine(stateDir, "stopped-sha");
-        var originalHeadPath = Path.Combine(stateDir, "orig-head");
         string stoppedSHA;
         if (File.Exists(stoppedSHAPath))
         {
@@ -277,15 +276,12 @@ public class RebaseInProgress : InProgressContext
             var originalCommitPath = Path.Combine(stateDir, "original-commit");
             stoppedSHA = File.Exists(originalCommitPath) ? File.ReadAllText(originalCommitPath).Trim() : string.Empty;
         }
-        else if (File.Exists(originalHeadPath))
-        {
-            // Komorebi 独自修正: detached rebase の head-name は "detached HEAD" なので、
-            // ブランチ ref の代わりに Git が記録した元の HEAD を使う。
-            stoppedSHA = File.ReadAllText(originalHeadPath).Trim();
-        }
         else
         {
-            stoppedSHA = new Commands.QueryRevisionByRefName(repo.FullPath, HeadName).GetResult();
+            // 上流 16c43a95: stopped-sha は break で停止したときなど無いことがある。停止位置は現在の HEAD。
+            // head-name はブランチ先端（detached rebase では "detached HEAD"）で停止位置ではなく、
+            // orig-head もリベース前の先端なので、どちらも使わない。
+            stoppedSHA = new Commands.QueryRevisionByRefName(repo.FullPath, "HEAD").GetResult();
         }
 
         var ontoPath = Path.Combine(stateDir, "onto");

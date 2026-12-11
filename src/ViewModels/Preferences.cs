@@ -244,6 +244,13 @@ public class Preferences : ObservableObject
         set => SetProperty(ref _check4UpdatesOnStartup, value);
     }
 
+    /// <summary>Welcome 画面を開いたときに各リポジトリの状態を確認するかどうか（上流 b6850426）。</summary>
+    public bool CheckRepositoryStatusOnWelcome
+    {
+        get => _checkRepositoryStatusOnWelcome;
+        set => SetProperty(ref _checkRepositoryStatusOnWelcome, value);
+    }
+
     /// <summary>コミットの子コミットを表示するかどうか。</summary>
     public bool ShowChildren
     {
@@ -1108,6 +1115,7 @@ public class Preferences : ObservableObject
     private bool _showChildren = false;                              // 子コミット表示
 
     private bool _check4UpdatesOnStartup = true;                     // 起動時アップデートチェック
+    private bool _checkRepositoryStatusOnWelcome = true;             // Welcome 画面を開いたときのリポジトリ状態確認
     private string _ignoreUpdateTag = string.Empty;                  // 無視するアップデートタグ
 
     private bool _showTagsInGraph = true;                            // グラフにタグ表示

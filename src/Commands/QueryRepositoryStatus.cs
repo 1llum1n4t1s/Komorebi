@@ -18,7 +18,8 @@ public class QueryRepositoryStatus : Command
     {
         WorkingDirectory = repo;
         RaiseError = false;
-        Args = "--no-optional-locks status --porcelain=v2 -b -z -uall --ignore-submodules=dirty";
+        // 上流 59d6604c: Welcome は変更の有無だけを表示するため、未追跡をディレクトリ単位（-unormal）にして走査を減らす。
+        Args = "--no-optional-locks status --porcelain=v2 -b -z -unormal --ignore-submodules=dirty";
     }
 
     /// <summary>
@@ -99,7 +100,7 @@ public class QueryRepositoryStatus : Command
             else if (record.StartsWith("1 ", StringComparison.Ordinal) || record.StartsWith("2 ", StringComparison.Ordinal) ||
                 record.StartsWith("u ", StringComparison.Ordinal) || record.StartsWith("? ", StringComparison.Ordinal))
             {
-                status.LocalChanges++;
+                status.HasLocalChanges = true;
                 if (record.StartsWith("2 ", StringComparison.Ordinal))
                     i++; // リネーム元パスは変更レコードではない。
             }

@@ -1472,6 +1472,21 @@ public partial class Histories : UserControl
         };
         submenu.Items.Add(push);
 
+        if (!current.IsDetachedHead)
+        {
+            var pin = new MenuItem();
+            pin.Header = repo.IsBranchPinned(current)
+                ? App.Text("BranchCM.Unpin", current.Name)
+                : App.Text("BranchCM.Pin", current.Name);
+            pin.Icon = App.CreateMenuIcon("Icons.Pin");
+            pin.Click += (_, e) =>
+            {
+                repo.TogglePinBranch(current);
+                e.Handled = true;
+            };
+            submenu.Items.Add(pin);
+        }
+
         var rename = new MenuItem();
         rename.Header = App.Text("BranchCM.Rename", current.Name);
         rename.Icon = App.CreateMenuIcon("Icons.Rename");
@@ -1555,6 +1570,21 @@ public partial class Histories : UserControl
             e.Handled = true;
         };
         submenu.Items.Add(push);
+
+        if (!branch.IsDetachedHead)
+        {
+            var pin = new MenuItem();
+            pin.Header = repo.IsBranchPinned(branch)
+                ? App.Text("BranchCM.Unpin", branch.Name)
+                : App.Text("BranchCM.Pin", branch.Name);
+            pin.Icon = App.CreateMenuIcon("Icons.Pin");
+            pin.Click += (_, e) =>
+            {
+                repo.TogglePinBranch(branch);
+                e.Handled = true;
+            };
+            submenu.Items.Add(pin);
+        }
 
         var rename = new MenuItem();
         rename.Header = App.Text("BranchCM.Rename", branch.Name);

@@ -1365,4 +1365,14 @@
   <x:String x:Key="Text.SetPushUrl">புஷ் URL ஐ அமை</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">புஷ் URL:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">மாற்றப்பட்ட வரிகளில் குறைந்தது ஒன்றையாவது தேர்ந்தெடுக்கவும்.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">வரவேற்புப் பக்கத்தைத் திறக்கும்போது களஞ்சியங்களின் நிலையைச் சரிபார்</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">நிலையைப் புதுப்பி</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">வரவேற்புப் பக்கத்தைத் திறக்கும்போது களஞ்சியங்களின் நிலையைச் சரிபார்</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">${0}$ ஐ பின் செய்</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">${0}$ ஐ பின் நீக்கு</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">பின் செய்யப்பட்ட கிளைகள்</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">சிக்கல் இணைப்புகள்</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">கமிட் செய்தியில் சிக்கல் இணைப்புகள் இல்லை</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">வரிக்குச் செல்</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">வரி {0} - {1}</x:String>
 </ResourceDictionary>

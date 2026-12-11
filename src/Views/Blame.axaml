@@ -53,7 +53,8 @@
     <!-- Body -->
     <Grid Grid.Row="2">
       <!-- Blame View -->
-      <v:BlameTextEditor HorizontalScrollBarVisibility="Auto"
+      <v:BlameTextEditor x:Name="Editor"
+                         HorizontalScrollBarVisibility="Auto"
                          VerticalScrollBarVisibility="Auto"
                          Margin="4,0,4,4"
                          BorderBrush="{DynamicResource Brush.Border2}"
@@ -73,6 +74,13 @@
           </MultiBinding>
         </ToolTip.IsOpen>
       </v:BlameTextEditor>
+
+      <v:GotoLineBar x:Name="GotoLineBar"
+                     IsVisible="False"
+                     VerticalAlignment="Top" HorizontalAlignment="Center"
+                     Margin="0,4,0,0"
+                     Preview="OnGotoLinePreview"
+                     Closed="OnGotoLineClosed"/>
 
       <!-- Not supported mask (for binary files) -->
       <StackPanel Orientation="Vertical"

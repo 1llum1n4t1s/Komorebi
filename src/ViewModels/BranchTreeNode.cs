@@ -32,6 +32,21 @@ public class BranchTreeNode : ObservableObject
     public int Counter { get; set; } = 0;
 
     /// <summary>
+    /// 単独ノードを作る（上流 0bf494f9。ピン留めブランチの一覧用）。
+    /// </summary>
+    public static BranchTreeNode Create(string name, string path, object backend, ulong timeToSort)
+    {
+        return new BranchTreeNode()
+        {
+            Name = name,
+            Path = path,
+            Backend = backend,
+            IsExpanded = false,
+            TimeToSort = timeToSort,
+        };
+    }
+
+    /// <summary>
     /// グラフ表示のフィルタモード。
     /// </summary>
     public Models.FilterMode FilterMode

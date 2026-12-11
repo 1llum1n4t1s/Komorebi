@@ -1365,4 +1365,14 @@ Motivo: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Imposta URL di push</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL di push:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Seleziona almeno una riga modificata.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Controlla lo stato dei repository all'apertura della pagina di benvenuto</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Aggiorna stato</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Controlla lo stato dei repository all'apertura della pagina di benvenuto</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Fissa ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Sblocca ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANCH FISSATI</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Link alle issue</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NESSUN LINK ALLE ISSUE TROVATO NEL MESSAGGIO DI COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Vai alla riga</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
 </ResourceDictionary>

@@ -585,7 +585,69 @@ public class ThemedTextDiffPresenter : TextEditor
 
         TextArea.TextView.Margin = new Thickness(2, 0);
         TextArea.TextView.BackgroundRenderers.Add(new LineBackgroundRenderer(this));
+        TextArea.TextView.BackgroundRenderers.Add(new LineFlashRenderer(this, () => _flashLine));
         TextArea.TextView.LineTransformers.Add(_lineStyleTransformer);
+    }
+
+    /// <summary>
+    /// 新側の最大行番号を返す（行が無ければ 0）。
+    /// </summary>
+    public int GetMaxNewLineNumber()
+    {
+        var lines = GetLines();
+        for (var i = lines.Count - 1; i >= 0; i--)
+        {
+            if (lines[i].NewLineNumber > 0)
+                return lines[i].NewLineNumber;
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// 指定した文書行を短時間ハイライトする。
+    /// </summary>
+    public void FlashLine(int line)
+    {
+        _flashLine = line;
+        _flashUntil = Environment.TickCount64 + 800;
+        TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (Environment.TickCount64 >= _flashUntil)
+            {
+                _flashLine = -1;
+                TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+            }
+        }, TimeSpan.FromMilliseconds(800));
+    }
+
+    /// <summary>
+    /// 新側の行番号に最も近い行へ移動してハイライトする。
+    /// </summary>
+    public void GotoNewLine(int newLine)
+    {
+        var lines = GetLines();
+        var target = -1;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var n = lines[i].NewLineNumber;
+            if (n == 0)
+                continue;
+            if (n >= newLine)
+            {
+                target = i + 1; // 文書行は 1 始まり
+                break;
+            }
+        }
+        if (target < 0)
+            target = lines.Count;
+        if (target <= 0)
+            return;
+
+        TextArea.Caret.Line = target;
+        ScrollToLine(target);
+        FlashLine(target);
     }
 
     /// <summary>
@@ -1094,6 +1156,10 @@ public class ThemedTextDiffPresenter : TextEditor
     private TextLocation _lastSelectEnd = TextLocation.Empty;
     /// <summary>行スタイル変換用トランスフォーマー。</summary>
     private LineStyleTransformer _lineStyleTransformer;
+    /// <summary>ハイライト中の文書行（無効時は -1）。</summary>
+    private int _flashLine = -1;
+    /// <summary>ハイライトを消す時刻（TickCount64）。</summary>
+    private long _flashUntil;
 }
 
 /// <summary>
@@ -1857,6 +1923,62 @@ public partial class TextDiffView : UserControl
 
         if (DataContext is ViewModels.TextDiffContext ctx)
             ctx.SelectedChunk = null;
+    }
+
+    /// <summary>
+    /// DataContext 変更時に「指定行へ移動」バーを閉じる。
+    /// </summary>
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        GotoLineBar?.Close();
+    }
+
+    /// <summary>
+    /// 「指定行へ移動」バーを開閉する（上流 8e20b646）。
+    /// </summary>
+    public void ShowGotoLine()
+    {
+        if (GotoLineBar.IsVisible)
+        {
+            GotoLineBar.Close();
+            return;
+        }
+
+        var presenter = FindNewSidePresenter();
+        if (presenter is null)
+            return;
+
+        var max = presenter.GetMaxNewLineNumber();
+        if (max <= 0)
+            return;
+
+        GotoLineBar.Open(max);
+    }
+
+    private ThemedTextDiffPresenter FindNewSidePresenter()
+    {
+        // 統合表示は単一プレゼンター、左右並びは IsOld == false 側を使う
+        if (this.FindDescendantOfType<CombinedTextDiffPresenter>() is { } combined)
+            return combined;
+
+        foreach (var v in this.GetVisualDescendants())
+        {
+            if (v is SingleSideTextDiffPresenter { IsOld: false } p)
+                return p;
+        }
+        return null;
+    }
+
+    private void OnGotoLinePreview(object sender, int line)
+    {
+        FindNewSidePresenter()?.GotoNewLine(line);
+    }
+
+    private void OnGotoLineClosed(object sender, EventArgs e)
+    {
+        GotoLineBar.Close();
+        FindNewSidePresenter()?.TextArea.Focus();
     }
 
     /// <summary>

@@ -502,7 +502,6 @@ public class WorkingCopy : ObservableObject, IDisposable
             return false;
 
         IsStaging = true;
-        _selectedUnstaged = next is not null ? [next] : [];
 
         // パスリストを一時ファイルに書き出してgit addを実行。
         // LockWatcher はコマンド実行中だけ保持する（ブロック構文）。MarkWorkingCopyDirtyManually を
@@ -519,6 +518,10 @@ public class WorkingCopy : ObservableObject, IDisposable
 
             // Komorebi 独自修正: 失敗を呼び出し元へ返す。失敗時も一部だけステージされている
             // 可能性があるため、表示は再取得する。
+            // 上流 93b5ac25: 選択を次のファイルへ進めるのは成功時だけ（失敗時は選択を保つ）。
+            if (succ)
+                _selectedUnstaged = next is not null ? [next] : [];
+
             if (markDirty)
                 _repo.MarkWorkingCopyDirtyManually();
 
@@ -541,17 +544,17 @@ public class WorkingCopy : ObservableObject, IDisposable
             return;
 
         IsUnstaging = true;
-        _selectedStaged = next is not null ? [next] : [];
 
         // LockWatcher はコマンド実行中だけ保持する（ブロック構文）。
         // MarkWorkingCopyDirtyManually はロック解除後に呼ぶ（Discard.cs パターン準拠）。
         var log = _repo.CreateLog("Unstage");
+        var succ = false;
         if (_useAmend)
         {
             // amend中はupdate-indexコマンドを使用
             log.AppendLine("$ git update-index --index-info ");
             using (_repo.LockWatcher())
-                await new Commands.UpdateIndexInfo(_repo.FullPath, changes).ExecAsync();
+                succ = await new Commands.UpdateIndexInfo(_repo.FullPath, changes).ExecAsync();
         }
         else
         {
@@ -567,9 +570,13 @@ public class WorkingCopy : ObservableObject, IDisposable
             await temp.WriteNullTerminatedPathsAsync(paths);
 
             using (_repo.LockWatcher())
-                await new Commands.Reset(_repo.FullPath, temp.Path).Use(log).ExecAsync();
+                succ = await new Commands.Reset(_repo.FullPath, temp.Path).Use(log).ExecAsync();
         }
         log.Complete();
+
+        // 上流 93b5ac25: 選択を次のファイルへ進めるのは成功時だけ。
+        if (succ)
+            _selectedStaged = next is not null ? [next] : [];
 
         _repo.MarkWorkingCopyDirtyManually();
         IsUnstaging = false;

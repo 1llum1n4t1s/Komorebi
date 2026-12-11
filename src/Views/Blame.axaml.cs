@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -367,9 +368,29 @@ public class BlameTextEditor : TextEditor
         TextArea.LeftMargins.Add(new VerticalSeparatorMargin(this));
         TextArea.Caret.PositionChanged += OnTextAreaCaretPositionChanged;
         TextArea.TextView.BackgroundRenderers.Add(new LineBackgroundRenderer(this));
+        TextArea.TextView.BackgroundRenderers.Add(new LineFlashRenderer(this, () => _flashLine));
         TextArea.TextView.ContextRequested += OnTextViewContextRequested;
         TextArea.TextView.VisualLinesChanged += OnTextViewVisualLinesChanged;
         TextArea.TextView.Margin = new Thickness(4, 0);
+    }
+
+    /// <summary>
+    /// 指定した文書行を短時間ハイライトする。
+    /// </summary>
+    public void FlashLine(int line)
+    {
+        _flashLine = line;
+        _flashUntil = Environment.TickCount64 + 800;
+        TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (Environment.TickCount64 >= _flashUntil)
+            {
+                _flashLine = -1;
+                TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+            }
+        }, TimeSpan.FromMilliseconds(800));
     }
 
     /// <summary>
@@ -480,6 +501,12 @@ public class BlameTextEditor : TextEditor
 
     /// <summary>現在ハイライト中のコミットSHA。キャレット行のblame情報から取得。</summary>
     private string _highlight = string.Empty;
+
+    /// <summary>ハイライト中の文書行（無効時は -1）。</summary>
+    private int _flashLine = -1;
+
+    /// <summary>ハイライトを消す時刻（TickCount64）。</summary>
+    private long _flashUntil;
 }
 
 /// <summary>
@@ -489,6 +516,40 @@ public partial class Blame : ChromelessWindow
 {
     /// <summary>Blame ウィンドウは最大化したまま使われるケースが多いため、スクリーン構成変化に追従する。</summary>
     protected override bool TrackScreenChanges => true;
+
+    /// <summary>
+    /// Ctrl+G（macOS は Cmd+G）で「指定行へ移動」バーを開閉する。
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        var modifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+        if (e.Key == Key.G &&
+            e.KeyModifiers == modifier &&
+            Editor.BlameData is { IsBinary: false } data)
+        {
+            if (GotoLineBar.IsVisible)
+                GotoLineBar.Close();
+            else
+                GotoLineBar.Open(data.LineInfos.Count);
+
+            e.Handled = true;
+        }
+    }
+
+    private void OnGotoLinePreview(object sender, int line)
+    {
+        Editor.TextArea.Caret.Line = line;
+        Editor.ScrollToLine(line);
+        Editor.FlashLine(line);
+    }
+
+    private void OnGotoLineClosed(object sender, EventArgs e)
+    {
+        GotoLineBar.Close();
+        Editor.TextArea.Focus();
+    }
 
     /// <summary>
     /// コンストラクタ。コンポーネントを初期化する。

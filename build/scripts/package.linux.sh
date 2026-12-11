@@ -31,7 +31,7 @@ APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/download/con
 cd build
 
 if [[ ! -f "appimagetool" ]]; then
-    curl -o appimagetool -L "$APPIMAGETOOL_URL"
+    curl --fail -o appimagetool -L "$APPIMAGETOOL_URL"
     chmod +x appimagetool
 fi
 

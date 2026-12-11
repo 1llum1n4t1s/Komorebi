@@ -1365,4 +1365,14 @@ Causa: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">URL missionis constitue</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL missionis:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Saltem unam lineam mutatam elige.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Statum repositoriorum inspice cum pagina salutationis aperitur</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Statum renova</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Statum repositoriorum inspice cum pagina salutationis aperitur</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Fige ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Solve ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">RAMI FIXI</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Nexus quaestionum</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NULLI NEXUS QUAESTIONUM IN NUNTIO COMMIT INVENTI</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Ad lineam i</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Lin. {0} - {1}</x:String>
 </ResourceDictionary>

@@ -1365,4 +1365,14 @@
   <x:String x:Key="Text.SetPushUrl">设置推送 URL</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">推送 URL：</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">请至少选择一行已更改的内容。</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">打开起始页时检查仓库状态</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">刷新状态</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">打开起始页时检查仓库状态</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">置顶 ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">取消置顶 ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">置顶分支</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Issue 链接</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">提交信息中找不到 Issue 链接</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">转到指定行</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">行 {0} - {1}</x:String>
 </ResourceDictionary>

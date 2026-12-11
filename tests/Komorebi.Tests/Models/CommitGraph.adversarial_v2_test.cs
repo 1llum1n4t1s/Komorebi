@@ -16,7 +16,7 @@ namespace Komorebi.Tests.Models
         // ----------------------------------------------------------------
         private static void EnsurePensInitialized()
         {
-            if (CommitGraph.Pens.Count == 0)
+            if (CommitGraph.PenCount == 0)
             {
                 CommitGraph.SetDefaultPens();
             }
@@ -473,7 +473,7 @@ namespace Komorebi.Tests.Models
         public void SetPens_EmptyColors_DoesNotCrash()
         {
             CommitGraph.SetPens([], 2);
-            Assert.Empty(CommitGraph.Pens);
+            Assert.Equal(0, CommitGraph.PenCount);
 
             // 0色の状態でパースすると ColorPicker.Next() 内で s_penCount=0 により
             // キューに何も投入されず、空キューから Dequeue → InvalidOperationException の可能性

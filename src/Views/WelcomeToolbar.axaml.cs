@@ -47,6 +47,16 @@ public partial class WelcomeToolbar : UserControl
     }
 
     /// <summary>
+    /// 起動時のリポジトリ状態確認の有効・無効を切り替える。
+    /// </summary>
+    private void OnToggleStatusCheckClicked(object sender, RoutedEventArgs e)
+    {
+        var pref = ViewModels.Preferences.Instance;
+        pref.CheckRepositoryStatusOnWelcome = !pref.CheckRepositoryStatusOnWelcome;
+        e.Handled = true;
+    }
+
+    /// <summary>
     /// ワークスペースセレクターの表示（ドット色・名前）を更新する。
     /// </summary>
     private void UpdateWorkspaceDisplay()

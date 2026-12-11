@@ -95,7 +95,15 @@ public class RenameBranch : Popup
 
             // リネーム成功時はUIフィルタのブランチ名を更新
             if (succ)
+            {
                 _repo.UIStates.RenameBranchFilter(Target.FullName, _name);
+
+                // 上流 0bf494f9: ピン留め中のブランチは改名後の ref 名へ付け替える。
+                var pinned = _repo.UIStates.PinnedBranches;
+                var pinnedIdx = pinned.IndexOf(Target.FullName);
+                if (pinnedIdx >= 0)
+                    pinned[pinnedIdx] = $"refs/heads/{_name}";
+            }
         }
 
         log.Complete();

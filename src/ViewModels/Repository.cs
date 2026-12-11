@@ -240,6 +240,7 @@ public class Repository : ObservableObject, Models.IRepository
         var builder = BuildBranchTree(_branches, _remotes);
         LocalBranchTrees = builder.Locals;
         RemoteBranchTrees = builder.Remotes;
+        RebuildPinnedBranchTrees();
         VisibleTags = BuildVisibleTags();
         VisibleSubmodules = BuildVisibleSubmodules();
     }
@@ -335,6 +336,20 @@ public class Repository : ObservableObject, Models.IRepository
     {
         get => _remoteBranchTrees;
         private set => SetProperty(ref _remoteBranchTrees, value);
+    }
+
+    /// <summary>ピン留めされたローカルブランチのサイドバー表示用ノード一覧（上流 0bf494f9）。</summary>
+    public List<BranchTreeNode> PinnedBranchTrees
+    {
+        get => _pinnedBranchTrees;
+        private set => SetProperty(ref _pinnedBranchTrees, value);
+    }
+
+    /// <summary>表示対象のピン留めブランチがあるかどうか。ピン留めグループの見出し表示に使う。</summary>
+    public bool HasPinnedBranches
+    {
+        get => _hasPinnedBranches;
+        private set => SetProperty(ref _hasPinnedBranches, value);
     }
 
     /// <summary>ワークツリーの一覧。</summary>
@@ -461,6 +476,20 @@ public class Repository : ObservableObject, Models.IRepository
         get => _searchCommitContext;
     }
 
+    /// <summary>サイドバーのピン留めブランチグループが展開されているかどうか。</summary>
+    public bool IsPinnedBranchGroupExpanded
+    {
+        get => _uiStates.IsPinnedBranchesExpandedInSideBar;
+        set
+        {
+            if (value != _uiStates.IsPinnedBranchesExpandedInSideBar)
+            {
+                _uiStates.IsPinnedBranchesExpandedInSideBar = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     /// <summary>サイドバーのローカルブランチグループが展開されているかどうか。</summary>
     public bool IsLocalBranchGroupExpanded
     {
@@ -543,7 +572,66 @@ public class Repository : ObservableObject, Models.IRepository
             var builder = BuildBranchTree(_branches, _remotes);
             LocalBranchTrees = builder.Locals;
             RemoteBranchTrees = builder.Remotes;
+            RebuildPinnedBranchTrees();
         }
+    }
+
+    /// <summary>ブランチがピン留めされているかどうか（FullName で判定）。</summary>
+    public bool IsBranchPinned(Models.Branch branch)
+    {
+        return _uiStates.PinnedBranches.Contains(branch.FullName);
+    }
+
+    /// <summary>ブランチのピン留めを切り替え、UI 状態を保存して表示を再構築する。</summary>
+    public void TogglePinBranch(Models.Branch branch)
+    {
+        var pinned = _uiStates.PinnedBranches;
+        if (!pinned.Remove(branch.FullName))
+        {
+            pinned.Add(branch.FullName);
+            if (pinned.Count == 1)
+                IsPinnedBranchGroupExpanded = true;
+        }
+
+        // UI 状態は他の項目と同じくリポジトリを閉じるとき（Unload）に保存される。
+        RebuildPinnedBranchTrees();
+    }
+
+    /// <summary>
+    /// ピン留めブランチのツリーを再構築する。存在しなくなったローカルブランチはピン留めから除く。
+    /// サイドバーのフィルタ文字列があれば FullName で絞り込む（ツリーの構築と同じ規則）。
+    /// </summary>
+    private void RebuildPinnedBranchTrees()
+    {
+        var pinned = _uiStates.PinnedBranches;
+        List<BranchTreeNode> nodes = [];
+        List<string> stale = [];
+
+        foreach (var fullName in pinned)
+        {
+            var branch = _branches.Find(x => x.IsLocal && x.FullName.Equals(fullName, StringComparison.Ordinal));
+            if (branch is null)
+            {
+                stale.Add(fullName);
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(_filter) &&
+                !branch.FullName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            nodes.Add(BranchTreeNode.Create(branch.Name, branch.FullName, branch, branch.CommitterDate));
+        }
+
+        // ブランチ一覧が未取得（空）の間は、ピン留めを失効扱いにして消さない。
+        if (_branches.Count > 0)
+        {
+            foreach (var s in stale)
+                pinned.Remove(s);
+        }
+
+        HasPinnedBranches = nodes.Count > 0;
+        PinnedBranchTrees = nodes;
     }
 
     /// <summary>リモートブランチを名前順でソートするかどうか。falseの場合はコミッター日時順。変更時にツリーを再構築する。</summary>
@@ -558,6 +646,7 @@ public class Repository : ObservableObject, Models.IRepository
             var builder = BuildBranchTree(_branches, _remotes);
             LocalBranchTrees = builder.Locals;
             RemoteBranchTrees = builder.Remotes;
+            RebuildPinnedBranchTrees();
         }
     }
 
@@ -752,6 +841,7 @@ public class Repository : ObservableObject, Models.IRepository
         _branches.Clear();
         _localBranchTrees.Clear();
         _remoteBranchTrees.Clear();
+        _pinnedBranchTrees.Clear();
         _tags.Clear();
         _visibleTags = null;
         _submodules.Clear();
@@ -1197,6 +1287,7 @@ public class Repository : ObservableObject, Models.IRepository
         var builder = BuildBranchTree(_branches, _remotes, true);
         LocalBranchTrees = builder.Locals;
         RemoteBranchTrees = builder.Remotes;
+        RebuildPinnedBranchTrees();
     }
 
     /// <summary>サイドバーの全セクションとブランチツリーの全フォルダノードを折りたたむ。</summary>
@@ -1213,6 +1304,7 @@ public class Repository : ObservableObject, Models.IRepository
         var builder = BuildBranchTree(_branches, _remotes);
         LocalBranchTrees = builder.Locals;
         RemoteBranchTrees = builder.Remotes;
+        RebuildPinnedBranchTrees();
     }
 
     /// <summary>ブランチツリーノードの展開状態をUI状態に永続化する。フィルタ適用中は無視する。</summary>
@@ -1495,7 +1587,8 @@ public class Repository : ObservableObject, Models.IRepository
             var remotes = remotesTask.Result;
             var builder = BuildBranchTree(branches, remotes);
 
-            Dispatcher.UIThread.Invoke(() =>
+            // 上流 9bdbc660: 以降に UI 反映の完了へ依存する処理は無いので、Invoke で待たず Post する。
+            Dispatcher.UIThread.Post(() =>
             {
                 if (_isClosed || token.IsCancellationRequested)
                     return;
@@ -1505,6 +1598,7 @@ public class Repository : ObservableObject, Models.IRepository
                 CurrentBranch = branches.Find(x => x.IsCurrent);
                 LocalBranchTrees = builder.Locals;
                 RemoteBranchTrees = builder.Remotes;
+                RebuildPinnedBranchTrees();
                 ValidateHistoryFilters(true);
 
                 var localBranchesCount = 0;
@@ -1542,7 +1636,7 @@ public class Repository : ObservableObject, Models.IRepository
                 return;
 
             var cleaned = Worktree.Build(FullPath, worktrees);
-            Dispatcher.UIThread.Invoke(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 if (_isClosed)
                     return;
@@ -1567,7 +1661,7 @@ public class Repository : ObservableObject, Models.IRepository
                 return;
 
             var tags = await new Commands.QueryTags(FullPath) { CancellationToken = token }.GetResultAsync().ConfigureAwait(false);
-            Dispatcher.UIThread.Invoke(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 if (_isClosed || token.IsCancellationRequested)
                     return;
@@ -1635,7 +1729,7 @@ public class Repository : ObservableObject, Models.IRepository
                 // bisect情報の収集はgitプロセス起動+ファイルI/Oを伴うため、UIスレッドに入る前に済ませる
                 var bisectSnapshot = _histories?.QueryBisectInfo() ?? (null, Models.BisectState.None);
 
-                Dispatcher.UIThread.Invoke(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     if (_isClosed || token.IsCancellationRequested)
                         return;
@@ -1668,7 +1762,7 @@ public class Repository : ObservableObject, Models.IRepository
             catch (Exception ex)
             {
                 Models.Logger.LogException($"RefreshCommits失敗: {FullPath}", ex);
-                Dispatcher.UIThread.Invoke(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     if (_histories is not null)
                         _histories.IsLoading = false;
@@ -1692,7 +1786,7 @@ public class Repository : ObservableObject, Models.IRepository
         {
             if (_submodules.Count > 0)
             {
-                Dispatcher.UIThread.Invoke(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     if (_isClosed)
                         return;
@@ -1769,7 +1863,7 @@ public class Repository : ObservableObject, Models.IRepository
             if (!hasChanged)
                 return;
 
-            Dispatcher.UIThread.Invoke(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 if (_isClosed)
                     return;
@@ -1817,7 +1911,7 @@ public class Repository : ObservableObject, Models.IRepository
                 changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
                 _workingCopy.SetData(changes, token);
 
-                Dispatcher.UIThread.Invoke(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     if (_isClosed || token.IsCancellationRequested)
                         return;
@@ -1854,7 +1948,7 @@ public class Repository : ObservableObject, Models.IRepository
                     return;
 
                 var stashes = await new Commands.QueryStashes(FullPath) { CancellationToken = token }.GetResultAsync().ConfigureAwait(false);
-                Dispatcher.UIThread.Invoke(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     if (_isClosed || token.IsCancellationRequested)
                         return;
@@ -2525,6 +2619,8 @@ public class Repository : ObservableObject, Models.IRepository
     private Models.Branch _currentBranch = null;                                       // 現在のブランチ
     private List<BranchTreeNode> _localBranchTrees = [];                               // ローカルブランチツリー
     private List<BranchTreeNode> _remoteBranchTrees = [];                              // リモートブランチツリー
+    private List<BranchTreeNode> _pinnedBranchTrees = [];                              // ピン留めブランチ（サイドバー上部）
+    private bool _hasPinnedBranches = false;                                           // 表示対象のピン留めブランチがあるか
     private List<Worktree> _worktrees = [];                                            // ワークツリー一覧
     private List<Models.Tag> _tags = [];                                               // タグ一覧
     private object _visibleTags = null;                                                // 表示用タグコレクション

@@ -1365,4 +1365,14 @@ Raison : {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Définir l’URL de poussée</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL de poussée :</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Sélectionnez au moins une ligne modifiée.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Vérifier l'état des dépôts à l'ouverture de la page d'accueil</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Actualiser l'état</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Vérifier l'état des dépôts à l'ouverture de la page d'accueil</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Épingler ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Désépingler ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANCHES ÉPINGLÉES</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Liens des tickets</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">AUCUN LIEN DE TICKET TROUVÉ DANS LE MESSAGE DE COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Aller à la ligne</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
 </ResourceDictionary>

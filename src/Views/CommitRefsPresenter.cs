@@ -324,8 +324,9 @@ public class CommitRefsPresenter : Control
         if (DataContext is not Models.Commit commit)
             return new Size(0, 0);
 
-        var refs = commit.Decorators;
-        var count = refs?.Count ?? 0;
+        // 上流 bfb8ba44: 計測中に別スレッドで Decorators が変更されても範囲外参照しないよう、スナップショットを取る。
+        var refs = commit.Decorators?.ToArray() ?? [];
+        var count = refs.Length;
         if (count == 0)
         {
             InvalidateVisual();
@@ -336,7 +337,7 @@ public class CommitRefsPresenter : Control
         var typefaceHead = new Typeface(FontFamily, FontStyle.Normal, FontWeight.Bold);
         var typefaceRemote = new Typeface(FontFamily, FontStyle.Italic, FontWeight.Bold);
         var fg = Foreground;
-        var normalBG = UseGraphColor ? Models.CommitGraph.Pens[commit.Color].Brush : Brushes.Gray;
+        var normalBG = UseGraphColor ? Models.CommitGraph.GetPen(commit.Color).Brush : Brushes.Gray;
         var labelSize = FontSize;
         var requiredHeight = 16.0;
         var x = 0.0;

@@ -457,7 +457,8 @@ public class Launcher : ObservableObject
         // UIスレッド以外からの呼び出しはUIスレッドにディスパッチ
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            Dispatcher.UIThread.Invoke(() => DispatchNotification(pageId, message, isError, hint, actionLabel, actionCallback));
+            // 上流 9bdbc660: 呼び出し元は通知の表示完了を待たないので Post する。
+            Dispatcher.UIThread.Post(() => DispatchNotification(pageId, message, isError, hint, actionLabel, actionCallback));
             return;
         }
 

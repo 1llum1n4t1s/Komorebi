@@ -1171,6 +1171,21 @@ public partial class BranchTree : UserControl
         };
 
         menu.Items.Add(new MenuItem() { Header = "-" });
+        if (!branch.IsDetachedHead)
+        {
+            // 上流 0bf494f9: ローカルブランチのピン留め（サイドバー上部に表示）
+            var pin = new MenuItem();
+            pin.Header = repo.IsBranchPinned(branch)
+                ? App.Text("BranchCM.Unpin", branch.Name)
+                : App.Text("BranchCM.Pin", branch.Name);
+            pin.Icon = App.CreateMenuIcon("Icons.Pin");
+            pin.Click += (_, e) =>
+            {
+                repo.TogglePinBranch(branch);
+                e.Handled = true;
+            };
+            menu.Items.Add(pin);
+        }
         menu.Items.Add(editDescription);
         menu.Items.Add(rename);
         menu.Items.Add(delete);

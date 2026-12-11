@@ -96,7 +96,7 @@ public class CommitGraph : Control
         // テーマ上書き（SetPens/SetDefaultPens）で線の太さが変わった場合は作り直す。
         // upstream は描画ごとに生成するため常に追従するが、キャッシュ化した Komorebi では
         // 太さの比較を省くと最初の太さが残り続ける回帰になる。
-        var thickness = Models.CommitGraph.Pens[0].Thickness;
+        var thickness = Models.CommitGraph.GetPen(0).Thickness;
         if (s_grayedPen is null || s_grayedPen.Thickness != thickness)
             s_grayedPen = new Pen(new SolidColorBrush(Colors.Gray, 0.4), thickness);
         var grayedPen = s_grayedPen;
@@ -140,7 +140,7 @@ public class CommitGraph : Control
                 break;
 
             var geo = new StreamGeometry();
-            var pen = Models.CommitGraph.Pens[line.Color];
+            var pen = Models.CommitGraph.GetPen(line.Color);
 
             using (var ctx = geo.Open())
             {
@@ -220,7 +220,7 @@ public class CommitGraph : Control
                 ctx.QuadraticBezierTo(new Point(link.Control.X, link.Control.Y * rowHeight), new Point(link.End.X, endY));
             }
 
-            context.DrawGeometry(null, Models.CommitGraph.Pens[link.Color], geo);
+            context.DrawGeometry(null, Models.CommitGraph.GetPen(link.Color), geo);
         }
     }
 
@@ -235,7 +235,7 @@ public class CommitGraph : Control
             _dotFillPen = new Pen(dotFill, 2);
         var dotFillPen = _dotFillPen;
         // 曲線用と同じく、テーマ上書きで太さが変わったら作り直す（キャッシュの古い太さを使わない）。
-        var thickness = Models.CommitGraph.Pens[0].Thickness;
+        var thickness = Models.CommitGraph.GetPen(0).Thickness;
         if (s_grayedAnchorPen is null || s_grayedAnchorPen.Thickness != thickness)
             s_grayedAnchorPen = new Pen(Brushes.Gray, thickness);
         var grayedPen = s_grayedAnchorPen;
@@ -250,7 +250,7 @@ public class CommitGraph : Control
             if (center.Y > bottom)
                 break;
 
-            var pen = Models.CommitGraph.Pens[dot.Color];
+            var pen = Models.CommitGraph.GetPen(dot.Color);
             if (!dot.IsMerged && onlyHighlightCurrentBranch)
                 pen = grayedPen;
 

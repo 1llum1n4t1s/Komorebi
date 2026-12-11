@@ -32,11 +32,6 @@ public record CommitGraphLayout(double StartY, double ClipWidth, double RowHeigh
 public class CommitGraph
 {
     /// <summary>
-    /// グラフ描画に使用するペンのリスト。
-    /// </summary>
-    public static List<Pen> Pens { get; } = [];
-
-    /// <summary>
     /// デフォルトの色でペンを初期化する。
     /// </summary>
     /// <param name="thickness">線の太さ（デフォルト: 2）。</param>
@@ -52,13 +47,29 @@ public class CommitGraph
     /// <param name="thickness">線の太さ。</param>
     public static void SetPens(List<Color> colors, double thickness)
     {
-        Pens.Clear();
+        // 各色からペンを作成し、配列ごと差し替える（上流 bfb8ba44: 描画中の読み取りと競合する Clear/Add をやめる）
+        var pens = new Pen[colors.Count];
+        for (var i = 0; i < colors.Count; i++)
+            pens[i] = new Pen(colors[i].ToUInt32(), thickness);
 
-        // 各色からペンを作成
-        foreach (var c in colors)
-            Pens.Add(new Pen(c.ToUInt32(), thickness));
-
+        s_pens = pens;
         s_penCount = colors.Count;
+    }
+
+    /// <summary>設定済みのペン数。</summary>
+    public static int PenCount => s_pens.Length;
+
+    /// <summary>
+    /// 色インデックスに対応するペンを返す。範囲外は先頭のペン、未設定なら灰色のペンを返す。
+    /// </summary>
+    /// <param name="color">色インデックス。</param>
+    public static Pen GetPen(int color)
+    {
+        var pens = s_pens;
+        if (pens.Length == 0)
+            return s_fallbackPen;
+
+        return pens[(uint)color < (uint)pens.Length ? color : 0];
     }
 
     /// <summary>
@@ -558,6 +569,8 @@ public class CommitGraph
     }
 
     private static int s_penCount = 0;
+    private static Pen[] s_pens = [];
+    private static readonly Pen s_fallbackPen = new(Brushes.Gray, 2);
     private static readonly List<Color> s_defaultPenColors = [
         Colors.Orange,
         Colors.ForestGreen,

@@ -1365,4 +1365,14 @@ Grund: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Push-URL festlegen</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">Push-URL:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Wählen Sie mindestens eine geänderte Zeile aus.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Status der Repositories beim Öffnen der Startseite prüfen</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Status aktualisieren</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Status der Repositories beim Öffnen der Startseite prüfen</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">${0}$ anheften</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">${0}$ lösen</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">ANGEHEFTETE BRANCHES</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Issue-Links</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">KEINE ISSUE-LINKS IN DER COMMIT-NACHRICHT GEFUNDEN</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Gehe zu Zeile</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Z. {0} - {1}</x:String>
 </ResourceDictionary>

@@ -1365,4 +1365,14 @@ $1, $2 ... निवेशनियन्त्रणमूल्यानि</x
   <x:String x:Key="Text.SetPushUrl">प्रेषण-URL विन्यस्यतु</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">प्रेषण-URL:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">न्यूनातिन्यूनम् एकां परिवर्तितपङ्क्तिं चिनोतु।</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">स्वागतपृष्ठे उद्घाटिते भाण्डागारस्थितिं परीक्षतु</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">स्थितिं नवीकरोतु</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">स्वागतपृष्ठे उद्घाटिते भाण्डागारस्थितिं परीक्षतु</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">${0}$ निबध्नातु</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">${0}$ विमुञ्चतु</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">निबद्धाः शाखाः</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">समस्यासम्बन्धाः</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">प्रतिबद्धिसन्देशे समस्यासम्बन्धः न लब्धः</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">पङ्क्तिं गच्छतु</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">पङ्क्तिः {0} - {1}</x:String>
 </ResourceDictionary>

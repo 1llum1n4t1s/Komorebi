@@ -1365,4 +1365,14 @@
   <x:String x:Key="Text.SetPushUrl">Задать URL отправки</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL отправки:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Выберите хотя бы одну изменённую строку.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Проверять статус репозиториев при открытии страницы приветствия</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Обновить статус</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Проверять статус репозиториев при открытии страницы приветствия</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Закрепить ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Открепить ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">ЗАКРЕПЛЁННЫЕ ВЕТКИ</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Ссылки на задачи</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">В СООБЩЕНИИ КОММИТА НЕТ ССЫЛОК НА ЗАДАЧИ</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Перейти к строке</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Стр. {0} - {1}</x:String>
 </ResourceDictionary>

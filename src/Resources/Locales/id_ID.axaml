@@ -1365,4 +1365,14 @@ Alasan: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Atur URL push</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL push:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Pilih setidaknya satu baris yang diubah.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Periksa status repositori saat membuka halaman Selamat Datang</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Segarkan Status</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Periksa status repositori saat membuka halaman Selamat Datang</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Sematkan ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Lepas sematan ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANCH TERSEMAT</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Tautan Isu</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">TIDAK ADA TAUTAN ISU DI PESAN COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Buka Baris</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Brs {0} - {1}</x:String>
 </ResourceDictionary>

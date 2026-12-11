@@ -10,7 +10,7 @@ namespace Komorebi.Tests.Models
         // ----------------------------------------------------------------
         private static void EnsurePensInitialized()
         {
-            if (CommitGraph.Pens.Count == 0)
+            if (CommitGraph.PenCount == 0)
             {
                 CommitGraph.SetDefaultPens();
             }
@@ -48,10 +48,14 @@ namespace Komorebi.Tests.Models
         [Fact]
         public void Pens_InitiallyEmpty()
         {
-            // Pens is a static list. After previous tests it may already be
-            // populated, so we clear it first and verify the cleared state.
-            CommitGraph.Pens.Clear();
-            Assert.Empty(CommitGraph.Pens);
+            // ペンは static 配列。前のテストで設定済みの場合があるため、
+            // 空の色リストで差し替えて空の状態を確認する。
+            CommitGraph.SetPens([], 2);
+            Assert.Equal(0, CommitGraph.PenCount);
+
+            // 上流 bfb8ba44: ペン未設定でも描画側が例外にならず、既定のペンが返る
+            Assert.NotNull(CommitGraph.GetPen(0));
+            Assert.NotNull(CommitGraph.GetPen(99));
         }
 
         // ================================================================

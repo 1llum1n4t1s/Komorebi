@@ -1365,4 +1365,14 @@ Dahilan: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Itakda ang push URL</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL ng push:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Pumili ng kahit isang nabagong linya.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Suriin ang status ng mga repository kapag binubuksan ang Welcome page</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">I-refresh ang Status</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Suriin ang status ng mga repository kapag binubuksan ang Welcome page</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">I-pin ang ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">I-unpin ang ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">MGA NAKA-PIN NA BRANCH</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Mga Link ng Issue</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">WALANG NAKITANG LINK NG ISSUE SA COMMIT MESSAGE</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Pumunta sa Linya</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
 </ResourceDictionary>

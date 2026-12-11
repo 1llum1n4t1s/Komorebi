@@ -399,6 +399,26 @@ public class MergeConflictTextPresenter : TextEditor
         TextArea.LeftMargins.Add(new LineNumberMargin(this));
         TextArea.LeftMargins.Add(new VerticalSeparatorMargin());
         TextArea.TextView.BackgroundRenderers.Add(new LineBackgroundRenderer(this));
+        TextArea.TextView.BackgroundRenderers.Add(new LineFlashRenderer(this, () => _flashLine));
+    }
+
+    /// <summary>
+    /// 指定した文書行を短時間ハイライトする。
+    /// </summary>
+    public void FlashLine(int line)
+    {
+        _flashLine = line;
+        _flashUntil = Environment.TickCount64 + 800;
+        TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (Environment.TickCount64 >= _flashUntil)
+            {
+                _flashLine = -1;
+                TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+            }
+        }, TimeSpan.FromMilliseconds(800));
     }
 
     /// <summary>
@@ -723,6 +743,12 @@ public class MergeConflictTextPresenter : TextEditor
     /// </summary>
     private ScrollViewer _scrollViewer;
 
+    /// <summary>ハイライト中の文書行（無効時は -1）。</summary>
+    private int _flashLine = -1;
+
+    /// <summary>ハイライトを消す時刻（TickCount64）。</summary>
+    private long _flashUntil;
+
     /// <summary>ScrollOffset 同期の購読ハンドル。</summary>
     private IDisposable _scrollOffsetSync;
 }
@@ -1002,6 +1028,33 @@ public partial class MergeConflictEditor : ChromelessWindow
         }
 
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// 「指定行へ移動」バーを開閉する（上流 8e20b646）。
+    /// </summary>
+    private void OnGotoLine(object sender, RoutedEventArgs e)
+    {
+        if (GotoLineBar.IsVisible)
+            GotoLineBar.Close();
+        else if (DataContext is ViewModels.MergeConflictEditor vm && vm.OursLines.Count > 0)
+            GotoLineBar.Open(vm.OursLines.Count);
+
+        e.Handled = true;
+    }
+
+    private void OnGotoLinePreview(object sender, int line)
+    {
+        // 各パネルの ScrollOffset がバインドで同期されるため Ours だけ動かせば 3 面が追従する
+        OursPresenter.TextArea.Caret.Line = line;
+        OursPresenter.ScrollToLine(line);
+        OursPresenter.FlashLine(line);
+    }
+
+    private void OnGotoLineClosed(object sender, EventArgs e)
+    {
+        GotoLineBar.Close();
+        OursPresenter.TextArea.Focus();
     }
 
     /// <summary>

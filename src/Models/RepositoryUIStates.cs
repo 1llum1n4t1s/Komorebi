@@ -232,6 +232,13 @@ public class RepositoryUIStates
         set;
     } = 0;
 
+    /// <summary>サイドバーでピン留めブランチを展開するかどうか</summary>
+    public bool IsPinnedBranchesExpandedInSideBar
+    {
+        get;
+        set;
+    } = true;
+
     /// <summary>サイドバーでローカルブランチを展開するかどうか</summary>
     public bool IsLocalBranchesExpandedInSideBar
     {
@@ -269,6 +276,13 @@ public class RepositoryUIStates
 
     /// <summary>サイドバーで展開されているブランチノードのパスリスト</summary>
     public List<string> ExpandedBranchNodesInSideBar
+    {
+        get;
+        set;
+    } = [];
+
+    /// <summary>ピン留めされたローカルブランチの完全な ref 名（refs/heads/...）</summary>
+    public List<string> PinnedBranches
     {
         get;
         set;

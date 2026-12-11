@@ -1362,4 +1362,14 @@ Motiu: {1}</x:String>
   <x:String x:Key="Text.SetPushUrl">Estableix l’URL de pujada</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">URL de pujada:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">Seleccioneu almenys una línia modificada.</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Comprova l'estat dels repositoris en obrir la pàgina de benvinguda</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Actualitza l'estat</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Comprova l'estat dels repositoris en obrir la pàgina de benvinguda</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Fixa ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Deixa de fixar ${0}$</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANQUES FIXADES</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Enllaços d'incidències</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NO S'HAN TROBAT ENLLAÇOS D'INCIDÈNCIES AL MISSATGE DEL COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Vés a la línia</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
 </ResourceDictionary>

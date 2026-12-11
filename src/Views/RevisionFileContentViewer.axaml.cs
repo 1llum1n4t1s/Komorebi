@@ -8,10 +8,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
 using AvaloniaEdit.TextMate;
 
 namespace Komorebi.Views;
@@ -50,6 +53,7 @@ public class RevisionTextFileView : TextEditor
 
         TextArea.LeftMargins[0].Margin = new Thickness(8, 0);
         TextArea.TextView.Margin = new Thickness(4, 0);
+        TextArea.TextView.BackgroundRenderers.Add(new LineFlashRenderer(this, () => _flashLine));
     }
 
     /// <summary>
@@ -115,6 +119,25 @@ public class RevisionTextFileView : TextEditor
     }
 
     /// <summary>
+    /// 指定した文書行を短時間ハイライトする。
+    /// </summary>
+    public void FlashLine(int line)
+    {
+        _flashLine = line;
+        _flashUntil = Environment.TickCount64 + 800;
+        TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (Environment.TickCount64 >= _flashUntil)
+            {
+                _flashLine = -1;
+                TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+            }
+        }, TimeSpan.FromMilliseconds(800));
+    }
+
+    /// <summary>
     /// TextViewContextRequestedイベントのハンドラ。
     /// </summary>
     private void OnTextViewContextRequested(object sender, ContextRequestedEventArgs e)
@@ -148,6 +171,12 @@ public class RevisionTextFileView : TextEditor
         e.Handled = true;
     }
 
+    /// <summary>ハイライト中の文書行（無効時は -1）。</summary>
+    private int _flashLine = -1;
+
+    /// <summary>ハイライトを消す時刻（TickCount64）。</summary>
+    private long _flashUntil;
+
     private TextMate.Installation _textMate = null;
 }
 
@@ -163,6 +192,28 @@ public partial class RevisionFileContentViewer : UserControl
     {
         InitializeComponent();
     }
+
+    /// <summary>
+    /// DataContext 変更時に「指定行へ移動」バーを閉じる。
+    /// </summary>
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        FindGotoLineBar()?.Close();
+    }
+
+    /// <summary>
+    /// Ctrl+G（macOS は Cmd+G）で「指定行へ移動」バーを開閉する。
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        var modifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+        if (e.Key == Key.G && e.KeyModifiers == modifier && ShowGotoLine())
+            e.Handled = true;
+    }
+
     private async void OnOpenBinaryFileViewer(object sender, RoutedEventArgs e)
     {
         if (sender is Control { DataContext: Models.RevisionBinaryFile file })
@@ -171,5 +222,43 @@ public partial class RevisionFileContentViewer : UserControl
             e.Handled = true;
         }
     }
+
+    private bool ShowGotoLine()
+    {
+        var bar = FindGotoLineBar();
+        var editor = FindEditor();
+        if (bar is null || editor?.Document is null)
+            return false;
+
+        if (bar.IsVisible)
+        {
+            bar.Close();
+            return true;
+        }
+
+        bar.Open(editor.Document.LineCount);
+        return true;
+    }
+
+    private void OnGotoLinePreview(object sender, int line)
+    {
+        var editor = FindEditor();
+        if (editor is null)
+            return;
+
+        editor.TextArea.Caret.Line = line;
+        editor.ScrollToLine(line);
+        editor.FlashLine(line);
+    }
+
+    private void OnGotoLineClosed(object sender, EventArgs e)
+    {
+        FindGotoLineBar()?.Close();
+        FindEditor()?.TextArea.Focus();
+    }
+
+    private GotoLineBar FindGotoLineBar() => this.FindDescendantOfType<GotoLineBar>();
+
+    private RevisionTextFileView FindEditor() => this.FindDescendantOfType<RevisionTextFileView>();
 
 }

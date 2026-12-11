@@ -1365,4 +1365,14 @@
   <x:String x:Key="Text.SetPushUrl">プッシュURLを設定</x:String>
   <x:String x:Key="Text.SetPushUrl.PushURL">プッシュURL:</x:String>
   <x:String x:Key="Text.Error.SelectChangedLines">変更された行を1行以上選択してください。</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">ようこそページを開いたときにリポジトリの状態を確認</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">状態を再読み込み</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">ようこそページを開いたときにリポジトリの状態を確認</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">${0}$ をピン留め</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">${0}$ のピン留めを外す</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">ピン留めしたブランチ</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">イシューへのリンク</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">コミットメッセージにイシューへのリンクは見つかりません</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">行に移動</x:String>
+  <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">{0} - {1} 行</x:String>
 </ResourceDictionary>

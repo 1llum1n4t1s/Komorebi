@@ -124,6 +124,14 @@ public partial class Welcome : UserControl
     {
         base.OnLoaded(e);
         SearchBox.Focus(NavigationMethod.Directional);
+
+        // 上流 b6850426: 設定で無効なら状態確認をしない（手動更新はコンテキストメニューから）。
+        // 画面を離れたら確認を中断する既存動作を保つため、VM 側の中断トークンと連結する。
+        _cancellation.Dispose();
+        _cancellation = CancellationTokenSource.CreateLinkedTokenSource(ViewModels.Welcome.Instance.StatusCheckCancellationToken);
+        if (!ViewModels.Preferences.Instance.CheckRepositoryStatusOnWelcome)
+            return;
+
         await ViewModels.Welcome.Instance.UpdateStatusAsync(false, _cancellation.Token);
     }
 
@@ -169,6 +177,16 @@ public partial class Welcome : UserControl
         {
             var menu = new ContextMenu();
 
+            // 上流 b6850426: 状態確認を無効にしていても、選んだノードだけ手動で更新できる。
+            var refreshStatus = new MenuItem();
+            refreshStatus.Header = App.Text("Welcome.RefreshStatus");
+            refreshStatus.Icon = App.CreateMenuIcon("Icons.Loading");
+            refreshStatus.Click += async (_, e) =>
+            {
+                e.Handled = true;
+                await node.UpdateStatusAsync(true, null);
+            };
+
             if (!node.IsRepository && node.SubNodes.Count > 0)
             {
                 var openAll = new MenuItem();
@@ -181,6 +199,7 @@ public partial class Welcome : UserControl
                 };
 
                 menu.Items.Add(openAll);
+                menu.Items.Add(refreshStatus);
                 menu.Items.Add(new MenuItem() { Header = "-" });
             }
 
@@ -196,6 +215,7 @@ public partial class Welcome : UserControl
                 };
 
                 menu.Items.Add(open);
+                menu.Items.Add(refreshStatus);
                 menu.Items.Add(new MenuItem() { Header = "-" });
 
                 if (!node.IsInvalid)

@@ -1,7 +1,7 @@
 ﻿namespace Komorebi.Models;
 
 /// <summary>
-/// リポジトリの現在の状態情報（ブランチ名、先行/後退コミット数、ローカル変更数）を保持するクラス
+/// リポジトリの現在の状態情報（ブランチ名、先行/後退コミット数、ローカル変更の有無）を保持するクラス
 /// </summary>
 public class RepositoryStatus
 {
@@ -11,8 +11,8 @@ public class RepositoryStatus
     public int Ahead { get; set; } = 0;
     /// <summary>リモートより後退しているコミット数</summary>
     public int Behind { get; set; } = 0;
-    /// <summary>ローカルの変更ファイル数</summary>
-    public int LocalChanges { get; set; } = 0;
+    /// <summary>ローカル変更があるか（上流 59d6604c: 件数ではなく有無だけを持つ）</summary>
+    public bool HasLocalChanges { get; set; } = false;
 
     /// <summary>先行/後退コミットがある場合にtrueを返す</summary>
     public bool IsTrackingStatusVisible
