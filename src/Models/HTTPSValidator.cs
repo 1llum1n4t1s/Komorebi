@@ -41,40 +41,71 @@ public static class HTTPSValidator
                 return;
         }
 
-        Task.Run(() =>
+        Task.Run(async () =>
         {
-            var supported = false;
-
-            try
-            {
-                using (var client = new TcpClient())
-                {
-                    client.ConnectAsync(host, 443).Wait(3000);
-                    if (!client.Connected)
-                    {
-                        client.ConnectAsync(host, 80).Wait(3000);
-                        supported = !client.Connected; // If the network is not available, assume HTTPS is supported
-                    }
-                    else
-                    {
-                        using (var ssl = new SslStream(client.GetStream(), false, (s, cert, chain, errs) => true))
-                        {
-                            ssl.AuthenticateAsClient(host);
-                            supported = ssl.IsAuthenticated; // Hand-shake succeeded
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Ignore exceptions
-            }
+            var supported = await ProbeAsync(host, 443, 80, ProbeTimeout).ConfigureAwait(false);
 
             lock (_syncLock)
             {
                 _hosts[host] = supported;
             }
         });
+    }
+
+    /// <summary>接続・TLS ハンドシェイクそれぞれの待機上限。</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// ホストの HTTPS 対応を判定する。
+    /// 443 へ接続できて TLS ハンドシェイクが成功すれば対応、接続できてもハンドシェイクが失敗・
+    /// 時間切れなら非対応。443 へ接続できない場合は 80 を試し、80 だけ繋がれば非対応（HTTP のみ）、
+    /// 80 も繋がらなければネットワーク不通とみなして対応とする。
+    /// 80 の確認は 443 の接続試行とは別の <see cref="TcpClient"/> で行う（未完了の接続を抱えたまま再接続しない）。
+    /// </summary>
+    internal static async Task<bool> ProbeAsync(string host, int httpsPort, int httpPort, TimeSpan timeout)
+    {
+        using (var client = new TcpClient())
+        {
+            var connected = false;
+            try
+            {
+                using var connectTimeout = new CancellationTokenSource(timeout);
+                await client.ConnectAsync(host, httpsPort, connectTimeout.Token).ConfigureAwait(false);
+                connected = true;
+            }
+            catch
+            {
+                // 接続不能・時間切れ: 80 の確認へ進む
+            }
+
+            if (connected)
+            {
+                try
+                {
+                    using var handshakeTimeout = new CancellationTokenSource(timeout);
+                    using var ssl = new SslStream(client.GetStream(), false, (s, cert, chain, errs) => true);
+                    await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = host }, handshakeTimeout.Token)
+                        .ConfigureAwait(false);
+                    return ssl.IsAuthenticated; // Hand-shake succeeded
+                }
+                catch
+                {
+                    return false; // 443 は開いているが TLS が成立しない
+                }
+            }
+        }
+
+        try
+        {
+            using var client = new TcpClient();
+            using var connectTimeout = new CancellationTokenSource(timeout);
+            await client.ConnectAsync(host, httpPort, connectTimeout.Token).ConfigureAwait(false);
+            return false; // 80 のみ到達できる: HTTP のみのホスト
+        }
+        catch
+        {
+            return true; // どちらにも繋がらない: ネットワーク不通とみなし HTTPS 対応として扱う
+        }
     }
 
     /// <summary>

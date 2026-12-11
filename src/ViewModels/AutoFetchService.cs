@@ -63,17 +63,8 @@ public class AutoFetchService
             // 起動直後に 1 回目が走るように _lastRun は既定の NeverRun のまま
             while (!token.IsCancellationRequested)
             {
-                // 30 秒待機 or 手動トリガ（TriggerNow）で即座にワイルカップ
-                var trigger = new TaskCompletionSource();
-                lock (_syncLock)
-                {
-                    _forceTrigger = trigger;
-                }
-
-                using (token.Register(() => trigger.TrySetResult()))
-                {
-                    await Task.WhenAny(Task.Delay(TickInterval), trigger.Task).ConfigureAwait(false);
-                }
+                // 30 秒待機 or 手動トリガ（TriggerNow）で即座にウェイクアップ
+                await WaitForNextTickAsync(TickInterval, token).ConfigureAwait(false);
 
                 if (token.IsCancellationRequested)
                     break;
@@ -94,6 +85,47 @@ public class AutoFetchService
                 }
             }
         });
+    }
+
+    /// <summary>
+    /// 手動トリガの予約を読み取りと同時に消費する（TriggerNow と同じロックで原子的に行い、
+    /// 読み取りと消去の間に届いた要求を消さない）。
+    /// </summary>
+    internal bool ConsumePendingTrigger()
+    {
+        lock (_syncLock)
+        {
+            var pending = _pendingTrigger;
+            _pendingTrigger = false;
+            return pending;
+        }
+    }
+
+    /// <summary>
+    /// 次のティックまで待つ。<paramref name="delay"/> の経過、<see cref="TriggerNow"/> による手動トリガ、
+    /// キャンセルのいずれかで戻る。待機に入る時点で手動トリガが予約済み（サイクル実行中に呼ばれた分を含む）
+    /// なら待たずに戻るため、実行中の要求は終了直後の追加サイクルとして必ず実行される。
+    /// </summary>
+    internal async Task WaitForNextTickAsync(TimeSpan delay, CancellationToken token)
+    {
+        var trigger = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_syncLock)
+        {
+            _forceTrigger = trigger;
+
+            // TriggerNow は「予約 → ロック内で _forceTrigger を完了」の順。ここは「公開 → ロック内で予約確認」の順なので、
+            // どちらが先でも要求を取りこぼさない。
+            if (_pendingTrigger)
+                trigger.TrySetResult();
+        }
+
+        using (token.Register(() => trigger.TrySetResult()))
+        using (var delayCts = CancellationTokenSource.CreateLinkedTokenSource(token))
+        {
+            // Task.Delay はキャンセル時に例外を投げるため、待機が終わったら delayCts で確実に打ち切る
+            await Task.WhenAny(Task.Delay(delay, delayCts.Token), trigger.Task).ConfigureAwait(false);
+            await delayCts.CancelAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -127,12 +159,11 @@ public class AutoFetchService
         // 次回インターバルチェックを回避するため最終実行時刻をリセットする
         _lastRun = NeverRun;
 
-        // 実行中なら終了後に再実行を予約、非実行中ならウェイトを解除して即ティック。
-        // _pendingTrigger は volatile 宣言済みのため、直接代入で acquire/release セマンティクスが保証される。
-        _pendingTrigger = true;
-
+        // 実行中なら予約が残り、WaitForNextTickAsync が待たずに戻るため終了直後に追加の 1 サイクルが走る。
+        // 非実行中（待機中）ならウェイトを解除して即ティック。予約と解除は TickAsync の消費と同じロックで行う。
         lock (_syncLock)
         {
+            _pendingTrigger = true;
             _forceTrigger?.TrySetResult();
         }
     }
@@ -155,8 +186,10 @@ public class AutoFetchService
         // _isRunningInt が 1 のまま固着して冒頭ガードが常に true を返し、自動フェッチが二度と走らなくなる。
         try
         {
+            // 手動トリガの予約は最初に消費する。以降で例外が出ても予約が残って空転することはなく、
+            // 消費後に届いた要求は次のサイクルへ持ち越される。
+            var forced = ConsumePendingTrigger();
             var enabled = Preferences.Instance.EnableAutoFetch;
-            var forced = _pendingTrigger;
 
             if (!enabled && !forced)
             {
@@ -173,9 +206,6 @@ public class AutoFetchService
             // 経過時間は単調増加クロックで測る（壁時計だと夏時間の切替や手動の時刻変更で間隔がずれる）
             if (!forced && _lastRun != NeverRun && TimeSpan.FromMilliseconds(Environment.TickCount64 - _lastRun) < interval)
                 return;
-
-            // このサイクルが手動トリガ分を消費する
-            _pendingTrigger = false;
 
             // オフライン判定: ネットワーク未接続なら前回値を保持したままスキャンをスキップする
             // （全リモートがタイムアウトで赤バッジになる「機内モード誤判定」を防ぐ）

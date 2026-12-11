@@ -197,16 +197,18 @@ public partial class Command
             return Result.Failed(e.Message);
         }
 
-        // stderrを別スレッドで読み取る（逐次読み取りはバッファ満杯時にデッドロックする）
-        var rs = new Result() { IsSuccess = true };
-        var stderrTask = Task.Run(() => proc.StandardError.ReadToEnd());
-        rs.StdOut = proc.StandardOutput.ReadToEnd();
-        rs.StdErr = stderrTask.GetAwaiter().GetResult();
+        // 上流との差分: stdout/stderr の同時読み取りは .NET 11 の Process.ReadAllText に任せる
+        // （逐次読み取りはバッファ満杯時にデッドロックするため、Task.Run による stderr 読み取りを廃止）。
+        var (stdout, stderr) = proc.ReadAllText();
         proc.WaitForExit();
 
         // 終了コードで成功/失敗を判定する
-        rs.IsSuccess = proc.ExitCode == 0;
-        return rs;
+        return new Result()
+        {
+            IsSuccess = proc.ExitCode == 0,
+            StdOut = stdout,
+            StdErr = stderr,
+        };
     }
 
     /// <summary>
@@ -440,7 +442,7 @@ public partial class Command
     /// <summary>
     /// グローバルSSH鍵を取得するためのプロバイダ。
     /// Commands 層が ViewModels 層 (Preferences.Instance) に直接依存しないよう、
-    /// 起動時に App.Main() から `() => Preferences.Instance?.GlobalSSHKey` を登録する設計。
+    /// 通常起動時に App.TryLaunchAsNormal() から `() => Preferences.Instance?.GlobalSSHKey` を登録する設計。
     /// テスト環境や未設定時は null のまま = 空文字列扱い（ssh-agent / ~/.ssh/config フォールバック）。
     /// </summary>
     public static Func<string> GlobalSSHKeyProvider { get; set; }

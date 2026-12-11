@@ -56,6 +56,10 @@ public partial class AvatarManager
         Timeout = TimeSpan.FromSeconds(2),
         MaxResponseContentBufferSize = 512 * 1024,
     };
+    /// <summary>ダウンロードに使う HttpClient。既定は共有の静的インスタンスで、テストだけが差し替える。</summary>
+    internal HttpClient Http { get; set; } = s_httpClient;
+    /// <summary>キャッシュ保存先を指定する（テスト用。通常は <see cref="Start"/> が決める）。</summary>
+    internal void UseStorePath(string path) => _storePath = path;
     /// <summary>HTTP レスポンスから受け入れる最大バイト数（Content-Length 早期判定用）</summary>
     private const long MaxAvatarBytes = 512 * 1024;
     /// <summary>並行ダウンロード上限（過剰並列でローカル/ネットワークリソースを枯渇させないため）</summary>
@@ -95,6 +99,12 @@ public partial class AvatarManager
     /// <summary>ダウンロードリクエスト待ちのメールアドレスセット</summary>
     private readonly HashSet<string> _requesting = [];
     /// <summary>
+    /// 新しいダウンロード要求の到着を待ち受けループへ知らせるシグナル。
+    /// <see cref="_requesting"/> へ新規追加できたときだけ Release する（古い許可が残っても
+    /// ループが空振りして再び待つだけなので無害）。
+    /// </summary>
+    private readonly SemaphoreSlim _requestSignal = new(0);
+    /// <summary>
     /// デフォルトアバターとして登録済みのメールアドレスセット。
     /// LoadDefaultAvatar 後は読み取り専用扱いだが、Request からの並行 Contains を
     /// 安全に走らせるため ConcurrentDictionary を使う（value 部はダミー）。
@@ -123,70 +133,89 @@ public partial class AvatarManager
         _cts = new CancellationTokenSource();
         var token = _cts.Token; // ローカルにコピーして Stop() で _cts が null になっても安全
 
-        Task.Run(async () =>
+        Task.Run(() => RunDownloadLoopAsync(DownloadOneAsync, token));
+    }
+
+    /// <summary>
+    /// ダウンロード要求を待ち受けて並列に処理するループ。<paramref name="token"/> のキャンセルで終了する。
+    /// ループは、開始した全ダウンロードの完了を待ってから戻る（戻った時点でセマフォを破棄しても、
+    /// 走行中のダウンロードの Release が ObjectDisposedException にならないようにするため）。
+    /// </summary>
+    /// <param name="download">1 件分のダウンロード。完了時に渡されたセマフォを必ず Release すること。</param>
+    /// <param name="token">ループの停止トークン</param>
+    internal async Task RunDownloadLoopAsync(Func<string, SemaphoreSlim, CancellationToken, Task> download, CancellationToken token)
+    {
+        // 並列ダウンロードを抑制するセマフォ。Gravatar/GitHub avatars 共にレートリミットは緩いが、
+        // 過剰並列で local I/O や Bitmap.DecodeToWidth が競合するのを避ける。
+        using var semaphore = new SemaphoreSlim(MaxParallelDownloads, MaxParallelDownloads);
+        var inflight = new List<Task>();
+
+        while (!token.IsCancellationRequested)
         {
-            // 並列ダウンロードを抑制するセマフォ。Gravatar/GitHub avatars 共にレートリミットは緩いが、
-            // 過剰並列で local I/O や Bitmap.DecodeToWidth が競合するのを避ける。
-            using var semaphore = new SemaphoreSlim(MaxParallelDownloads, MaxParallelDownloads);
-            var inflight = new List<Task>();
+            List<string> batch = null;
 
-            while (!token.IsCancellationRequested)
+            lock (_synclock)
             {
-                List<string> batch = null;
-
-                lock (_synclock)
+                if (_requesting.Count > 0)
                 {
-                    if (_requesting.Count > 0)
+                    batch = new List<string>(Math.Min(_requesting.Count, MaxParallelDownloads));
+                    foreach (var one in _requesting)
                     {
-                        batch = new List<string>(Math.Min(_requesting.Count, MaxParallelDownloads));
-                        foreach (var one in _requesting)
-                        {
-                            batch.Add(one);
-                            if (batch.Count >= MaxParallelDownloads)
-                                break;
-                        }
+                        batch.Add(one);
+                        if (batch.Count >= MaxParallelDownloads)
+                            break;
                     }
                 }
-
-                if (batch is null)
-                {
-                    // Task.Delay(delay, token) は token キャンセル時に TaskCanceledException を投げるため
-                    // アプリ終了時にデバッガ first-chance ノイズが出る。Register + TaskCompletionSource 方式で
-                    // 例外を投げずに待機する。
-                    var tcs = new TaskCompletionSource();
-                    using (token.Register(() => tcs.TrySetResult()))
-                    {
-                        await Task.WhenAny(Task.Delay(100), tcs.Task).ConfigureAwait(false);
-                    }
-                    if (token.IsCancellationRequested)
-                        break;
-                    continue;
-                }
-
-                inflight.Clear();
-                foreach (var email in batch)
-                {
-                    try
-                    {
-                        await semaphore.WaitAsync(token).ConfigureAwait(false);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return;
-                    }
-                    inflight.Add(DownloadOneAsync(email, semaphore, token));
-                }
-                await Task.WhenAll(inflight).ConfigureAwait(false);
             }
 
-            // ReSharper disable once FunctionNeverReturns
-        });
+            if (batch is null)
+            {
+                // 新しい要求のシグナルを待つ（ポーリングしない）。キャンセル時に例外を投げると
+                // アプリ終了時にデバッガ first-chance ノイズが出るため SuppressThrowing で握る。
+                await _requestSignal.WaitAsync(token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                continue;
+            }
+
+            inflight.Clear();
+            foreach (var email in batch)
+            {
+                await semaphore.WaitAsync(token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                if (token.IsCancellationRequested)
+                    break;
+
+                inflight.Add(RunOneGuardedAsync(download, email, semaphore, token));
+            }
+
+            // キャンセル時も、開始済みのダウンロードが終わるまで待つ（セマフォ破棄との競合防止）
+            await Task.WhenAll(inflight).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// 1 件のダウンロードを実行する。停止（token キャンセル）以外の理由で例外になった場合も要求を完了させ、
+    /// 同じ要求がアイドル時に延々と再取得されるのと、ループ全体が止まるのを防ぐ。
+    /// </summary>
+    private async Task RunOneGuardedAsync(Func<string, SemaphoreSlim, CancellationToken, Task> download, string email, SemaphoreSlim semaphore, CancellationToken token)
+    {
+        try
+        {
+            await download(email, semaphore, token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // 停止中のキャンセルは正常動作
+        }
+        catch (Exception ex)
+        {
+            Logger.Log($"アバターダウンロード失敗: {email} - {ex.Message}", LogLevel.Warning);
+            CompleteRequest(email);
+        }
     }
 
     /// <summary>
     /// 1 件分のアバターをダウンロードし、結果を UI スレッドにポストする。並列実行用。
     /// </summary>
-    private async Task DownloadOneAsync(string email, SemaphoreSlim semaphore, CancellationToken token)
+    internal async Task DownloadOneAsync(string email, SemaphoreSlim semaphore, CancellationToken token)
     {
         try
         {
@@ -208,7 +237,7 @@ public partial class AvatarManager
             {
                 // staticなHttpClientを再利用（ソケット枯渇防止・DNS再利用・接続プール活用）。
                 // ResponseHeadersRead + Content-Length 早期判定で巨大レスポンスを弾く（OOM 対策）。
-                using var rsp = await s_httpClient
+                using var rsp = await Http
                     .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token)
                     .ConfigureAwait(false);
                 if (rsp.IsSuccessStatusCode)
@@ -264,9 +293,11 @@ public partial class AvatarManager
                     }
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                // キャンセルは正常動作（アプリ終了/UI 遷移時）なのでログ不要
+                // キャンセルは正常動作（アプリ終了/UI 遷移時）なのでログ不要。
+                // HttpClient.Timeout による TaskCanceledException はここに入れず、下の失敗経路
+                // （ログ・CompleteRequest・null 通知）で要求を完了させる。
                 return;
             }
             catch (HttpRequestException ex)
@@ -283,10 +314,7 @@ public partial class AvatarManager
                 Logger.Log($"アバターダウンロード失敗: {email} - {ex.Message}", LogLevel.Warning);
             }
 
-            lock (_synclock)
-            {
-                _requesting.Remove(email);
-            }
+            CompleteRequest(email);
 
             Dispatcher.UIThread.Post(() =>
             {
@@ -346,6 +374,12 @@ public partial class AvatarManager
     /// <returns>キャッシュ済みのアバター画像、またはnull（取得中の場合）</returns>
     public Bitmap Request(string email, bool forceRefetch)
     {
+        // Start() 前（保存先が未確定）は画像を返せないため、例外にせず null を返す。
+        // 製品では TryLaunchAsNormal が UI 生成前に Start() するため通常は到達しない。
+        // Start() を呼ばない UIWorkflow.E2E のハーネスが Avatar を生成する場合の防御である。
+        if (_storePath is null)
+            return null;
+
         if (forceRefetch)
         {
             if (_defaultAvatars.ContainsKey(email))
@@ -383,12 +417,30 @@ public partial class AvatarManager
             }
         }
 
+        EnqueueRequest(email);
+        return null;
+    }
+
+    /// <summary>ダウンロード要求を登録し、新規追加のときだけ待ち受けループを起こす。</summary>
+    internal void EnqueueRequest(string email)
+    {
+        bool added;
         lock (_synclock)
         {
-            _requesting.Add(email);
+            added = _requesting.Add(email);
         }
 
-        return null;
+        if (added)
+            _requestSignal.Release();
+    }
+
+    /// <summary>ダウンロード要求を完了として取り除く。</summary>
+    internal void CompleteRequest(string email)
+    {
+        lock (_synclock)
+        {
+            _requesting.Remove(email);
+        }
     }
 
     /// <summary>
@@ -409,10 +461,7 @@ public partial class AvatarManager
 
             InsertCachedAvatar(email, image);
 
-            lock (_synclock)
-            {
-                _requesting.Remove(email);
-            }
+            CompleteRequest(email);
 
             var store = Path.Combine(_storePath, GetEmailHash(email));
             File.Copy(file, store, true);

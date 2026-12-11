@@ -60,8 +60,7 @@ public partial class QueryStagedChangesWithAmend : Command
 
     /// <summary>
     /// diff-index の raw 出力 1 行を解析して変更モデルを生成する。
-    /// <see cref="QueryLocalChanges.ParseLine"/> と同じく、パース部分を単体テスト可能にするため
-    /// コマンド実行から切り離した static メソッドにしている。
+    /// パース部分を単体テスト可能にするため、コマンド実行から切り離した static メソッドにしている。
     /// </summary>
     /// <param name="line">diff-index の raw 出力 1 行</param>
     /// <param name="parent">比較対象の親コミットSHA</param>

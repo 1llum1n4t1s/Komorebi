@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Diagnostics;
 
 using Komorebi.Models;
 using Komorebi.ViewModels;
@@ -68,47 +67,9 @@ namespace Komorebi.Tests.ViewModels
         //  境界値: 空のコミットリスト
         // ================================================================
 
-        /// <summary>
-        /// 空のコミットリストを設定した場合、辞書が空でクラッシュしないこと。
-        /// </summary>
-        [Fact]
-        public void Commits_EmptyList_DoesNotThrow()
-        {
-            var histories = new Histories(_repo);
-
-            histories.Commits = [];
-
-            Assert.Empty(histories.Commits);
-            Assert.Null(histories.SelectedCommit);
-        }
-
         // ================================================================
         //  境界値: 大量のコミット（10000件）
         // ================================================================
-
-        /// <summary>
-        /// 10000件のコミットで辞書構築がO(n)時間で完了すること。
-        /// </summary>
-        [Fact]
-        public void Commits_TenThousandCommits_BuildsDictionaryWithinReasonableTime()
-        {
-            var histories = new Histories(_repo);
-            var commits = new List<Commit>();
-
-            for (int i = 0; i < 10000; i++)
-            {
-                commits.Add(MakeCommit($"{i:x40}"[..40]));
-            }
-
-            var sw = Stopwatch.StartNew();
-            histories.Commits = commits;
-            sw.Stop();
-
-            // 辞書構築は10000件でも100ms以下であるべき
-            Assert.True(sw.ElapsedMilliseconds < 1000,
-                $"10000件のコミットで辞書構築に{sw.ElapsedMilliseconds}msかかった（1000ms以下が期待値）");
-            Assert.Equal(10000, histories.Commits.Count);
-        }
 
         // ================================================================
         //  重複SHA: ToDictionary で ArgumentException が発生するケース

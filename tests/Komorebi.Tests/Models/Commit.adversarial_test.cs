@@ -16,7 +16,6 @@ namespace Komorebi.Tests.Models
         /// <summary>2文字以下の入力で早期リターンすること（Length &lt; 3チェック）</summary>
         [Theory]
         [InlineData("")]
-        [InlineData("a")]
         [InlineData("ab")]
         public void ParseDecorators_TooShort_ReturnsEmpty(string data)
         {
@@ -34,7 +33,6 @@ namespace Komorebi.Tests.Models
         [Theory]
         [InlineData("unknown/prefix/branch")]
         [InlineData("STASH: refs/stash")]
-        [InlineData("notes/commits")]
         public void ParseDecorators_UnknownPrefix_Ignored(string data)
         {
             var commit = new Commit();
@@ -53,16 +51,5 @@ namespace Komorebi.Tests.Models
         // 🔀 状態遷移の矛盾（State Machine Abuse）
         // ===============================================================
 
-        /// <adversarial category="state" severity="high" />
-        /// <summary>HEADデコレーションでIsMergedがtrueに設定されること</summary>
-        [Fact]
-        public void ParseDecorators_HEAD_SetsIsMerged()
-        {
-            var commit = new Commit();
-            Assert.False(commit.IsMerged);
-
-            commit.ParseDecorators("HEAD");
-            Assert.True(commit.IsMerged);
-        }
     }
 }

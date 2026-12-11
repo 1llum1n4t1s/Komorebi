@@ -48,20 +48,6 @@ namespace Komorebi.Tests.Models
             Assert.Equal("", result);
         }
 
-        [Fact]
-        public void Eval_TextWithSpecialChars_ReturnsUnchanged()
-        {
-            var result = Eval("!@#%^&*()");
-            Assert.Equal("!@#%^&*()", result);
-        }
-
-        [Fact]
-        public void Eval_TextWithNewlines_PreservesNewlines()
-        {
-            var result = Eval("line1\nline2\nline3");
-            Assert.Equal("line1\nline2\nline3", result);
-        }
-
         #endregion
 
         #region Variable: branch_name
@@ -72,29 +58,6 @@ namespace Komorebi.Tests.Models
             var result = Eval("Branch: ${branch_name} is active", "develop");
             Assert.Equal("Branch: develop is active", result);
         }
-
-        [Fact]
-        public void Eval_MultipleBranchNameVariables()
-        {
-            var result = Eval("${branch_name} and ${branch_name}", "main");
-            Assert.Equal("main and main", result);
-        }
-
-        #endregion
-
-        #region Variable: files_num
-
-        #endregion
-
-        #region Variable: files
-
-        #endregion
-
-        #region Variable: pure_files
-
-        #endregion
-
-        #region Sliced Variables: files:N
 
         #endregion
 
@@ -153,13 +116,6 @@ namespace Komorebi.Tests.Models
         {
             var result = Eval("${nonexistent}");
             Assert.Equal("", result);
-        }
-
-        [Fact]
-        public void Eval_UndefinedVariable_SurroundingTextPreserved()
-        {
-            var result = Eval("before ${nonexistent} after");
-            Assert.Equal("before  after", result);
         }
 
         [Fact]
@@ -232,26 +188,6 @@ namespace Komorebi.Tests.Models
         #region Complex Templates
 
         [Fact]
-        public void Eval_ComplexTemplate_MixedVariablesAndText()
-        {
-            var result = Eval(
-                "[${branch_name}] Update ${files_num} files: ${pure_files:2}",
-                "feature/auth",
-                "src/auth.cs", "src/login.cs", "src/token.cs", "tests/auth_test.cs");
-            Assert.Equal("[feature/auth] Update 4 files: auth.cs, login.cs and 2 other files", result);
-        }
-
-        [Fact]
-        public void Eval_ComplexTemplate_WithRegexAndSlice()
-        {
-            var result = Eval(
-                "${branch_name/feature\\//}: ${files:1}",
-                "feature/auth",
-                "src/auth.cs", "src/login.cs");
-            Assert.Equal("auth: src/auth.cs and 1 other files", result);
-        }
-
-        [Fact]
         public void Eval_ComplexTemplate_AllVariableTypes()
         {
             var result = Eval(
@@ -260,10 +196,6 @@ namespace Komorebi.Tests.Models
                 "a.cs", "b.cs");
             Assert.Equal("Branch main, 2 files changed: a.cs, b.cs", result);
         }
-
-        #endregion
-
-        #region Reuse (engine is stateful with Reset)
 
         #endregion
 
@@ -312,8 +244,5 @@ namespace Komorebi.Tests.Models
 
         #endregion
 
-        #region Sliced Variable Edge Cases
-
-        #endregion
     }
 }

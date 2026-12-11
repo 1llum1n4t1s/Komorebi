@@ -66,7 +66,7 @@
                 Classes="icon_button"
                 Width="26" Height="32"
                 Click="OnPushToNewBranch"
-                ToolTip.Tip="{DynamicResource Text.PushToNewBranch}">
+                ToolTip.Tip="{DynamicResource Text.PushToNewBranch}" AutomationProperties.Name="{DynamicResource Text.PushToNewBranch}">
           <Path Width="14" Height="14" Data="{StaticResource Icons.Branch.Add}"/>
         </Button>
       </Grid>

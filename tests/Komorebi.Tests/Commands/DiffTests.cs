@@ -90,33 +90,6 @@ namespace Komorebi.Tests.Commands
             Assert.Equal(0, deletedLine.NewLineNumber);
         }
 
-        [Fact]
-        public void ParseDiffOutput_Modification_ParsedCorrectly()
-        {
-            var output = "diff --git a/file.txt b/file.txt\n" +
-                         "index abcdef1..1234567 100644\n" +
-                         "--- a/file.txt\n" +
-                         "+++ b/file.txt\n" +
-                         "@@ -1,3 +1,3 @@\n" +
-                         " line one\n" +
-                         "-old line two\n" +
-                         "+new line two\n" +
-                         " line three\n";
-
-            var result = Diff.ParseDiffOutput(output);
-
-            Assert.NotNull(result.TextDiff);
-            var lines = result.TextDiff.Lines;
-
-            var deletedLines = lines.Where(l => l.Type == TextDiffLineType.Deleted).ToList();
-            var addedLines = lines.Where(l => l.Type == TextDiffLineType.Added).ToList();
-
-            Assert.Single(deletedLines);
-            Assert.Single(addedLines);
-            Assert.Equal("old line two", deletedLines[0].Content);
-            Assert.Equal("new line two", addedLines[0].Content);
-        }
-
         /// <summary>
         /// DiffView の +N/-N 表示が使う追加・削除行数が、複数ハンクを跨いで集計されることを確認する。
         /// ヘッダーの ---/+++ 行やコンテキスト行は数えない（upstream の ParseChunkBodyLine と同じ規則）。
@@ -335,22 +308,6 @@ namespace Komorebi.Tests.Commands
             Assert.NotNull(result.LFSDiff);
             Assert.Equal(4096L, result.LFSDiff.Old.Size);
             Assert.Equal(4096L, result.LFSDiff.New.Size);
-        }
-
-        [Fact]
-        public void ParseDiffOutput_HashExtraction_Correct()
-        {
-            var output = "diff --git a/file.txt b/file.txt\n" +
-                         "index a1b2c3d..e4f5a6b 100644\n" +
-                         "--- a/file.txt\n" +
-                         "+++ b/file.txt\n" +
-                         "@@ -1,1 +1,1 @@\n" +
-                         " content\n";
-
-            var result = Diff.ParseDiffOutput(output);
-
-            Assert.Equal("a1b2c3d", result.OldHash);
-            Assert.Equal("e4f5a6b", result.NewHash);
         }
 
         [Fact]

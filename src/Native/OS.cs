@@ -6,7 +6,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -482,14 +481,12 @@ public static partial class OS
         try
         {
             using var proc = Process.Start(start)!;
-            // stdout/stderr の両方を並列で読む必要がある。stderr を読まずに stdout.ReadToEnd() を
-            // 呼ぶと、git が stderr に警告を吐く環境（古い git、壊れたホームの設定、特殊フック等）で
+            // stdout/stderr の両方を並列で読む必要がある。stderr を読まずに stdout を読み切ろうとすると、
+            // git が stderr に警告を吐く環境（古い git、壊れたホームの設定、特殊フック等）で
             // stderr バッファ 4KB〜64KB が埋まった瞬間にプロセスがブロックし、UI スレッドごと
-            // 永久フリーズする。これは Command.ReadToEnd と同じパターン。
-            var stderrTask = Task.Run(() => proc.StandardError.ReadToEnd());
-            var rs = proc.StandardOutput.ReadToEnd();
+            // 永久フリーズする。Process.ReadAllText は両方を同時に読む。Command.ReadToEnd と同じ方式。
+            var (rs, _) = proc.ReadAllText();
             proc.WaitForExit();
-            stderrTask.GetAwaiter().GetResult();
             if (proc.ExitCode == 0 && !string.IsNullOrWhiteSpace(rs))
             {
                 GitVersionString = rs.Trim();

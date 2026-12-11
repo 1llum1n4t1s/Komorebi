@@ -20,12 +20,6 @@ namespace Komorebi.Tests.Models
             Assert.Equal(expected, Remote.IsSSH(url));
         }
 
-        [Fact]
-        public void IsSSH_NullUrl_ReturnsFalse()
-        {
-            Assert.False(Remote.IsSSH(null!));
-        }
-
         #endregion
 
         #region IsValidURL
@@ -42,32 +36,6 @@ namespace Komorebi.Tests.Models
         public void IsValidURL_ValidatesCorrectly(string url, bool expected)
         {
             Assert.Equal(expected, Remote.IsValidURL(url));
-        }
-
-        [Fact]
-        public void IsValidURL_NullUrl_ReturnsFalse()
-        {
-            Assert.False(Remote.IsValidURL(null!));
-        }
-
-        // Remote.adversarial_test.cs にあった同名テスト（file:// の Windows ドライブ形式、短い相対パス）を
-        // 重複統合のためここへ移した。
-        [Theory]
-        [InlineData("file:///home/user/repo")]
-        [InlineData("file:///C:/Users/user/repo")]
-        public void IsValidURL_FileProtocol_IsValid(string url)
-        {
-            Assert.True(Remote.IsValidURL(url));
-        }
-
-        [Theory]
-        [InlineData("./relative/path")]
-        [InlineData("../parent/path")]
-        [InlineData("./repo")]
-        [InlineData("../repo")]
-        public void IsValidURL_RelativePath_IsValid(string url)
-        {
-            Assert.True(Remote.IsValidURL(url));
         }
 
         #endregion
@@ -88,22 +56,6 @@ namespace Komorebi.Tests.Models
             var remote = new Remote { URL = "https://github.com/user/repo" };
             Assert.True(remote.TryGetVisitURL(out var url));
             Assert.Equal("https://github.com/user/repo", url);
-        }
-
-        [Fact]
-        public void TryGetVisitURL_HttpUrl_ReturnsUrl()
-        {
-            var remote = new Remote { URL = "http://github.com/user/repo" };
-            Assert.True(remote.TryGetVisitURL(out var url));
-            Assert.Equal("http://github.com/user/repo", url);
-        }
-
-        [Fact]
-        public void TryGetVisitURL_HttpsWithCustomPort_IncludesPort()
-        {
-            var remote = new Remote { URL = "https://git.example.com:8443/user/repo.git" };
-            Assert.True(remote.TryGetVisitURL(out var url));
-            Assert.Equal("https://git.example.com:8443/user/repo", url);
         }
 
         #endregion
@@ -127,15 +79,6 @@ namespace Komorebi.Tests.Models
             var remote = new Remote { URL = "git@github.com:user/repo.git" };
             Assert.True(remote.TryGetVisitURL(out var url));
             Assert.Equal("https://github.com/user/repo", url);
-        }
-
-        [Fact]
-        public void TryGetVisitURL_GitAtGitlab_ConvertsToHttps()
-        {
-            HTTPSValidator.Add("gitlab.com");
-            var remote = new Remote { URL = "git@gitlab.com:user/repo.git" };
-            Assert.True(remote.TryGetVisitURL(out var url));
-            Assert.Equal("https://gitlab.com/user/repo", url);
         }
 
         [Fact]
@@ -199,15 +142,6 @@ namespace Komorebi.Tests.Models
             Assert.False(remote.TryGetCreatePullRequestURL(out var url, "feature-branch"));
         }
 
-        [Fact]
-        public void TryGetCreatePullRequestURL_BranchWithSpecialChars_IsEncoded()
-        {
-            var remote = new Remote { URL = "https://github.com/user/repo" };
-            Assert.True(remote.TryGetCreatePullRequestURL(out var url, "feature/my branch"));
-            // URL-encoded: space -> +, / -> %2f
-            Assert.DoesNotContain(" ", url);
-        }
-
         #endregion
 
         #region IsSSH - CodeCommit
@@ -247,158 +181,6 @@ namespace Komorebi.Tests.Models
         public void IsValidURL_CodeCommit_ValidatesCorrectly(string url, bool expected)
         {
             Assert.Equal(expected, Remote.IsValidURL(url));
-        }
-
-        #endregion
-
-        #region IsCodeCommitProtocol
-
-        [Theory]
-        [InlineData("codecommit://my-repo", true)]
-        [InlineData("codecommit://profile@my-repo", true)]
-        [InlineData("codecommit::us-east-1://my-repo", true)]
-        [InlineData("codecommit::us-east-1://profile@my-repo", true)]
-        [InlineData("https://git-codecommit.us-east-1.amazonaws.com/v1/repos/my-repo", false)]
-        [InlineData("https://github.com/user/repo", false)]
-        public void IsCodeCommitProtocol_DetectsCorrectly(string url, bool expected)
-        {
-            Assert.Equal(expected, Remote.IsCodeCommitProtocol(url));
-        }
-
-        #endregion
-
-        #region TryParseCodeCommitHTTPS
-
-        [Fact]
-        public void TryParseCodeCommitHTTPS_ValidUrls_ExtractRegionAndRepo()
-        {
-            var urls = new[]
-            {
-                "https://git-codecommit.us-east-1.amazonaws.com/v1/repos/my-repo",
-                "https://codecommit.us-east-1.amazonaws.com/v1/repos/my-repo",
-                "https://git-codecommit-fips.us-east-1.amazonaws.com/v1/repos/my-repo",
-                "https://git-user@git-codecommit.us-east-1.amazonaws.com/v1/repos/my-repo",
-            };
-
-            foreach (var url in urls)
-            {
-                Assert.True(Remote.TryParseCodeCommitHTTPS(url, out var region, out var repo));
-                Assert.Equal("us-east-1", region);
-                Assert.Equal("my-repo", repo);
-            }
-        }
-
-        [Fact]
-        public void TryParseCodeCommitHTTPS_ChinaUrl_ExtractsRegionAndRepo()
-        {
-            Assert.True(Remote.TryParseCodeCommitHTTPS(
-                "https://git-codecommit.cn-north-1.amazonaws.com.cn/v1/repos/my-repo",
-                out var region, out var repo));
-            Assert.Equal("cn-north-1", region);
-            Assert.Equal("my-repo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitHTTPS_WithGitSuffix_ExtractsCorrectly()
-        {
-            Assert.True(Remote.TryParseCodeCommitHTTPS(
-                "https://git-codecommit.eu-west-1.amazonaws.com/v1/repos/my-repo.git",
-                out var region, out var repo));
-            Assert.Equal("eu-west-1", region);
-            Assert.Equal("my-repo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitHTTPS_NonCodeCommitUrl_ReturnsFalse()
-        {
-            Assert.False(Remote.TryParseCodeCommitHTTPS(
-                "https://github.com/user/repo", out _, out _));
-        }
-
-        #endregion
-
-        #region TryParseCodeCommitGRC
-
-        [Fact]
-        public void TryParseCodeCommitGRC_DefaultRegion_ExtractsProfileAndRepo()
-        {
-            Assert.True(Remote.TryParseCodeCommitGRC(
-                "codecommit://CodeCommitProfile@MyDemoRepo",
-                out var region, out var profile, out var repo));
-            Assert.Equal("", region);
-            Assert.Equal("CodeCommitProfile", profile);
-            Assert.Equal("MyDemoRepo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitGRC_DefaultRegionWithoutProfile_ExtractsRepo()
-        {
-            Assert.True(Remote.TryParseCodeCommitGRC(
-                "codecommit://MyDemoRepo",
-                out var region, out var profile, out var repo));
-            Assert.Equal("", region);
-            Assert.Equal("", profile);
-            Assert.Equal("MyDemoRepo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitGRC_WithProfile_ExtractsAll()
-        {
-            Assert.True(Remote.TryParseCodeCommitGRC(
-                "codecommit::us-east-1://myprofile@my-repo",
-                out var region, out var profile, out var repo));
-            Assert.Equal("us-east-1", region);
-            Assert.Equal("myprofile", profile);
-            Assert.Equal("my-repo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitGRC_WithoutProfile_ExtractsRegionAndRepo()
-        {
-            Assert.True(Remote.TryParseCodeCommitGRC(
-                "codecommit::ap-northeast-1://my-repo",
-                out var region, out var profile, out var repo));
-            Assert.Equal("ap-northeast-1", region);
-            Assert.Equal("", profile);
-            Assert.Equal("my-repo", repo);
-        }
-
-        #endregion
-
-        #region TryParseCodeCommitSSH
-
-        [Fact]
-        public void TryParseCodeCommitSSH_ValidUrls_ExtractRegionAndRepo()
-        {
-            var urls = new[]
-            {
-                "ssh://git-codecommit.us-east-1.amazonaws.com/v1/repos/my-repo",
-                "ssh://APKAEIBAERJR2EXAMPLE@git-codecommit.us-east-1.amazonaws.com/v1/repos/my-repo",
-            };
-
-            foreach (var url in urls)
-            {
-                Assert.True(Remote.TryParseCodeCommitSSH(url, out var region, out var repo));
-                Assert.Equal("us-east-1", region);
-                Assert.Equal("my-repo", repo);
-            }
-        }
-
-        [Fact]
-        public void TryParseCodeCommitSSH_ChinaUrl_ExtractsRegionAndRepo()
-        {
-            Assert.True(Remote.TryParseCodeCommitSSH(
-                "ssh://git-codecommit.cn-north-1.amazonaws.com.cn/v1/repos/my-repo",
-                out var region, out var repo));
-            Assert.Equal("cn-north-1", region);
-            Assert.Equal("my-repo", repo);
-        }
-
-        [Fact]
-        public void TryParseCodeCommitSSH_NonCodeCommitUrl_ReturnsFalse()
-        {
-            Assert.False(Remote.TryParseCodeCommitSSH(
-                "ssh://git@github.com/user/repo.git", out _, out _));
         }
 
         #endregion

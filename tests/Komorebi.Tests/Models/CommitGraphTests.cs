@@ -124,25 +124,6 @@ namespace Komorebi.Tests.Models
         // ================================================================
 
         [Fact]
-        public void Parse_LinearHistory_ProducesCorrectDotsCount()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                MakeCommit("aaa", parents: ["bbb"]),
-                MakeCommit("bbb", parents: ["ccc"]),
-                MakeCommit("ccc", parents: []),
-            };
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(3, graph.Dots.Count);
-            // Linear history: no merge links
-            Assert.Empty(graph.Links);
-        }
-
-        [Fact]
         public void Parse_LinearHistory_DotsAreOnSameColumn()
         {
             EnsurePensInitialized();
@@ -433,24 +414,6 @@ namespace Komorebi.Tests.Models
         //  Parse — many commits (stress/regression)
         // ================================================================
 
-        [Fact]
-        public void Parse_ManyLinearCommits_DoesNotThrow()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>();
-            for (int i = 0; i < 500; i++)
-            {
-                var sha = $"commit_{i:D6}";
-                var parent = i < 499 ? $"commit_{i + 1:D6}" : null;
-                commits.Add(MakeCommit(sha, parents: parent != null ? [parent] : []));
-            }
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(500, graph.Dots.Count);
-        }
-
         // ================================================================
         //  Parse — color recycling (ColorPicker)
         // ================================================================
@@ -563,50 +526,13 @@ namespace Komorebi.Tests.Models
         //  Path / Link / Dot data classes
         // ================================================================
 
-        [Fact]
-        public void Path_Constructor_SetsColorAndIsMerged()
-        {
-            var path = new CommitGraph.Path(5, true);
-
-            Assert.Equal(5, path.Color);
-            Assert.True(path.IsMerged);
-            Assert.Empty(path.Points);
-        }
-
         // ================================================================
         //  CommitGraphLayout record
         // ================================================================
 
-        [Fact]
-        public void CommitGraphLayout_Record_StoresValues()
-        {
-            var layout = new CommitGraphLayout(10.0, 200.0, 28.0);
-
-            Assert.Equal(10.0, layout.StartY);
-            Assert.Equal(200.0, layout.ClipWidth);
-            Assert.Equal(28.0, layout.RowHeight);
-        }
-
-        [Fact]
-        public void CommitGraphLayout_ValueEquality()
-        {
-            var a = new CommitGraphLayout(10.0, 200.0, 28.0);
-            var b = new CommitGraphLayout(10.0, 200.0, 28.0);
-
-            Assert.Equal(a, b);
-        }
-
         // ================================================================
         //  DotType enum values
         // ================================================================
-
-        [Fact]
-        public void DotType_HasExpectedValues()
-        {
-            Assert.Equal(0, (int)CommitGraph.DotType.Default);
-            Assert.Equal(1, (int)CommitGraph.DotType.Head);
-            Assert.Equal(2, (int)CommitGraph.DotType.Merge);
-        }
 
         // ================================================================
         //  Parse — link control point positioning

@@ -2,7 +2,6 @@
 #nullable disable warnings
 using System.Collections.Generic;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Komorebi.Commands;
@@ -11,14 +10,8 @@ namespace Komorebi.Commands;
 /// git statusコマンドを実行して、ローカルの変更一覧（ステージング済み・未ステージング・未追跡）を取得するクラス。
 /// porcelain形式で出力を解析する。
 /// </summary>
-public partial class QueryLocalChanges : Command
+public class QueryLocalChanges : Command
 {
-    /// <summary>
-    /// porcelain形式のstatus出力行を解析する正規表現。ステータスコードとファイルパスを抽出する。
-    /// </summary>
-    [GeneratedRegex(@"^(\s?[\w\?]{1,4})\s+(.+)$")]
-    internal static partial Regex REG_FORMAT();
-
     /// <summary>
     /// コンストラクタ。ローカル変更を取得するstatusコマンドを設定する。
     /// </summary>
@@ -89,21 +82,6 @@ public partial class QueryLocalChanges : Command
         }
 
         return changes;
-    }
-
-    /// <summary>
-    /// porcelain形式の1行を解析して、変更モデルを生成する。
-    /// ステータスコード（インデックス状態+ワークツリー状態）からChangeStateを設定する。
-    /// </summary>
-    /// <param name="line">porcelain形式のstatus出力行</param>
-    /// <returns>変更モデル。無効な行の場合はnull</returns>
-    internal static Models.Change ParseLine(string line)
-    {
-        var match = REG_FORMAT().Match(line);
-        if (!match.Success)
-            return null;
-
-        return ParseStatus(match.Groups[1].Value, match.Groups[2].Value);
     }
 
     private static Models.Change ParseRecord(string record)

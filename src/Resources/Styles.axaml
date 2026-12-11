@@ -1567,21 +1567,21 @@
                 <TextBox.InnerRightContent>
                   <StackPanel Orientation="Horizontal">
                     <ToggleButton IsChecked="{Binding $parent[aes:SearchPanel].MatchCase, Mode=TwoWay}"
-                                  ToolTip.Tip="{DynamicResource Text.TextSearch.MatchCase}"
+                                  ToolTip.Tip="{DynamicResource Text.TextSearch.MatchCase}" AutomationProperties.Name="{DynamicResource Text.TextSearch.MatchCase}"
                                   Padding="0"
                                   Width="24" Height="20"
                                   VerticalAlignment="Center">
                       <Path Width="12" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" Data="{StaticResource Icons.CaseSensitive}" Fill="{DynamicResource Brush.FG1}"/>
                     </ToggleButton>
                     <ToggleButton IsChecked="{Binding $parent[aes:SearchPanel].WholeWords, Mode=TwoWay}"
-                                  ToolTip.Tip="{DynamicResource Text.TextSearch.WholeWord}"
+                                  ToolTip.Tip="{DynamicResource Text.TextSearch.WholeWord}" AutomationProperties.Name="{DynamicResource Text.TextSearch.WholeWord}"
                                   Margin="3,0,0,0" Padding="0"
                                   Width="24" Height="20"
                                   VerticalAlignment="Center">
                       <Path Width="14" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" Data="{StaticResource Icons.CompleteWord}" Fill="{DynamicResource Brush.FG1}"/>
                     </ToggleButton>
                     <ToggleButton IsChecked="{Binding $parent[aes:SearchPanel].UseRegex, Mode=TwoWay}"
-                                  ToolTip.Tip="{DynamicResource Text.TextSearch.Regex}"
+                                  ToolTip.Tip="{DynamicResource Text.TextSearch.Regex}" AutomationProperties.Name="{DynamicResource Text.TextSearch.Regex}"
                                   Margin="3,0,5,0" Padding="0"
                                   Width="24" Height="20"
                                   VerticalAlignment="Center">
@@ -1595,7 +1595,7 @@
                       Background="Transparent"
                       VerticalAlignment="Stretch"
                       Command="{x:Static aes:SearchCommands.FindPrevious}"
-                      ToolTip.Tip="{DynamicResource Text.TextSearch.Previous}">
+                      ToolTip.Tip="{DynamicResource Text.TextSearch.Previous}" AutomationProperties.Name="{DynamicResource Text.TextSearch.Previous}">
                 <Path Width="14" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" Data="{StaticResource Icons.Up}" Fill="{DynamicResource Brush.FG1}"/>
               </Button>
               <Button Margin="3,0,0,0"
@@ -1603,7 +1603,7 @@
                       Width="28"
                       Background="Transparent"
                       Command="{x:Static aes:SearchCommands.FindNext}"
-                      ToolTip.Tip="{DynamicResource Text.TextSearch.Next}">
+                      ToolTip.Tip="{DynamicResource Text.TextSearch.Next}" AutomationProperties.Name="{DynamicResource Text.TextSearch.Next}">
                 <Path Width="14" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" Data="{StaticResource Icons.Down}" Fill="{DynamicResource Brush.FG1}"/>
               </Button>
             </StackPanel>

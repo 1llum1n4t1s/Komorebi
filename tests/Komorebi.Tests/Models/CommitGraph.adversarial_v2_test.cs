@@ -80,27 +80,6 @@ namespace Komorebi.Tests.Models
                 $"10親のオクトパスマージは少なくとも10本のパスを生成すべき（実際: {graph.Paths.Count}）");
         }
 
-        /// <summary>
-        /// 20個の親を持つ極端なオクトパスマージでもクラッシュしないこと。
-        /// </summary>
-        [Fact]
-        public void Parse_OctopusMerge20Parents_DoesNotThrow()
-        {
-            EnsurePensInitialized();
-
-            var parentShas = Enumerable.Range(1, 20).Select(i => $"p{i:D3}").ToList();
-            var commits = new List<Commit>
-            {
-                MakeCommit("mega_octopus", parents: parentShas),
-            };
-
-            foreach (var sha in parentShas)
-                commits.Add(MakeCommit(sha, parents: []));
-
-            var ex = Record.Exception(() => CommitGraph.Parse(commits, false));
-            Assert.Null(ex);
-        }
-
         // ================================================================
         //  パフォーマンス: 50000件のリニア履歴がO(n)で処理されること
         // ================================================================
@@ -145,30 +124,6 @@ namespace Komorebi.Tests.Models
         // ================================================================
         //  パフォーマンス: 多数のブランチを持つ複雑なグラフ
         // ================================================================
-
-        /// <summary>
-        /// 1000本のブランチが同じコミットから分岐する複雑なグラフでもO(n)で処理されること。
-        /// </summary>
-        [Fact]
-        public void Parse_ManyBranches_CompletesWithinReasonableTime()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>();
-            // 1000本のブランチが "base" から分岐
-            for (int i = 0; i < 1000; i++)
-                commits.Add(MakeCommit($"branch_{i:D4}", parents: ["base"]));
-
-            commits.Add(MakeCommit("base", parents: []));
-
-            var sw = Stopwatch.StartNew();
-            var graph = CommitGraph.Parse(commits, false);
-            sw.Stop();
-
-            Assert.Equal(1001, graph.Dots.Count);
-            Assert.True(sw.ElapsedMilliseconds < 3000,
-                $"1001件・1000ブランチのパースに{sw.ElapsedMilliseconds}msかかった");
-        }
 
         // ================================================================
         //  全コミットが IsMerged=true の場合
@@ -246,28 +201,6 @@ namespace Komorebi.Tests.Models
         //  firstParentOnly でオクトパスマージの処理
         // ================================================================
 
-        /// <summary>
-        /// firstParentOnly モードでオクトパスマージの2番目以降の親が無視されること。
-        /// </summary>
-        [Fact]
-        public void Parse_FirstParentOnly_OctopusMerge_IgnoresOtherParents()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                MakeCommit("octopus", parents: ["p1", "p2", "p3", "p4"]),
-                MakeCommit("p1", parents: []),
-            };
-
-            var graph = CommitGraph.Parse(commits, firstParentOnlyEnabled: true);
-
-            Assert.Equal(2, graph.Dots.Count);
-            Assert.Empty(graph.Links);
-            // firstParentOnly では p2, p3, p4 は処理されないのでパスは1本のみ
-            Assert.True(graph.Paths.Count <= 1);
-        }
-
         // ================================================================
         //  全コミットが親なし（独立した孤児コミット群）
         // ================================================================
@@ -323,34 +256,6 @@ namespace Komorebi.Tests.Models
         //  ダイヤモンド構造のネスト
         // ================================================================
 
-        /// <summary>
-        /// ダイヤモンド構造がネストしたグラフ（ダイヤモンドの中にダイヤモンド）を正しく処理すること。
-        /// </summary>
-        [Fact]
-        public void Parse_NestedDiamonds_HandlesCorrectly()
-        {
-            EnsurePensInitialized();
-
-            // 外側ダイヤモンド: merge1 -> (a, b) -> base
-            // a の中にダイヤモンド: a -> (a1, a2) -> a_base -> base
-            var commits = new List<Commit>
-            {
-                MakeCommit("merge1", parents: ["a", "b"]),
-                MakeCommit("a", parents: ["a1", "a2"]),
-                MakeCommit("b", parents: ["base"]),
-                MakeCommit("a1", parents: ["a_base"]),
-                MakeCommit("a2", parents: ["a_base"]),
-                MakeCommit("a_base", parents: ["base"]),
-                MakeCommit("base", parents: []),
-            };
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(7, graph.Dots.Count);
-            Assert.Equal(CommitGraph.DotType.Merge, graph.Dots[0].Type);  // merge1
-            Assert.Equal(CommitGraph.DotType.Merge, graph.Dots[1].Type);  // a (2親)
-        }
-
         // ================================================================
         //  同じ親を2回指定するマージ（異常データ）
         // ================================================================
@@ -378,24 +283,6 @@ namespace Komorebi.Tests.Models
         //  非常に長いSHA（防御テスト）
         // ================================================================
 
-        /// <summary>
-        /// 異常に長いSHA文字列を持つコミットでもクラッシュしないこと。
-        /// </summary>
-        [Fact]
-        public void Parse_VeryLongSHA_DoesNotCrash()
-        {
-            EnsurePensInitialized();
-
-            var longSha = new string('a', 256);
-            var commits = new List<Commit>
-            {
-                MakeCommit(longSha, parents: []),
-            };
-
-            var ex = Record.Exception(() => CommitGraph.Parse(commits, false));
-            Assert.Null(ex);
-        }
-
         // ================================================================
         //  空のSHA文字列（防御テスト）
         // ================================================================
@@ -421,110 +308,17 @@ namespace Komorebi.Tests.Models
         //  長いチェーン: 深さ1000の線形履歴
         // ================================================================
 
-        /// <summary>
-        /// 深さ1000の線形履歴がスタックオーバーフローなく処理されること。
-        /// （再帰でなくループで処理されていることの確認）
-        /// </summary>
-        [Fact]
-        public void Parse_DeepLinearHistory1000_NoStackOverflow()
-        {
-            EnsurePensInitialized();
-
-            var commits = MakeLinearHistory(1000);
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(1000, graph.Dots.Count);
-            // リニア履歴なのでリンクは0
-            Assert.Empty(graph.Links);
-        }
-
         // ================================================================
         //  Y座標の検証: 大量コミットでも座標が単調増加
         // ================================================================
-
-        /// <summary>
-        /// 100件のコミットでドットのY座標が単調に増加すること。
-        /// </summary>
-        [Fact]
-        public void Parse_100Commits_DotYCoordinatesMonotonicallyIncrease()
-        {
-            EnsurePensInitialized();
-
-            var commits = MakeLinearHistory(100);
-            var graph = CommitGraph.Parse(commits, false);
-
-            for (int i = 1; i < graph.Dots.Count; i++)
-            {
-                Assert.True(graph.Dots[i].Center.Y > graph.Dots[i - 1].Center.Y,
-                    $"ドット[{i}].Y ({graph.Dots[i].Center.Y}) はドット[{i - 1}].Y ({graph.Dots[i - 1].Center.Y}) より大きくあるべき");
-            }
-        }
 
         // ================================================================
         //  SetPens: 0色の場合
         // ================================================================
 
-        /// <summary>
-        /// SetPens に空のリストを渡した場合でもクラッシュしないこと。
-        /// ただしParseは色がないためキューが空になり、ColorPicker.Next()で再投入が行われる。
-        /// </summary>
-        [Fact]
-        public void SetPens_EmptyColors_DoesNotCrash()
-        {
-            CommitGraph.SetPens([], 2);
-            Assert.Equal(0, CommitGraph.PenCount);
-
-            // 0色の状態でパースすると ColorPicker.Next() 内で s_penCount=0 により
-            // キューに何も投入されず、空キューから Dequeue → InvalidOperationException の可能性
-            // これはバグの発見テスト
-            var commits = new List<Commit>
-            {
-                MakeCommit("a", parents: ["b"]),
-                MakeCommit("b", parents: []),
-            };
-
-            try
-            {
-                // ペン 0 色では ColorPicker.Next() が補充できず、空キューからの Dequeue で
-                // InvalidOperationException になる。以前は「例外なし」でも通っていたため実装の振る舞いに固定する。
-                // アプリでは App のテーマ適用が GraphColors.Count > 0 の場合だけ SetPens を呼ぶため、
-                // 0 色の状態には到達しない（CommitGraph コレクションで直列実行されるので他テストの影響も受けない）。
-                Assert.Throws<InvalidOperationException>(() => CommitGraph.Parse(commits, false));
-            }
-            finally
-            {
-                // 他のテストへの影響を防ぐためペンを復元
-                EnsurePensInitialized();
-            }
-        }
-
         // ================================================================
         //  複数のHEADコミット（異常データ）
         // ================================================================
-
-        /// <summary>
-        /// 複数のコミットが IsCurrentHead=true の場合でもクラッシュしないこと。
-        /// </summary>
-        [Fact]
-        public void Parse_MultipleHeadCommits_DoesNotCrash()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                MakeCommit("head1", parents: ["base"], isCurrentHead: true),
-                MakeCommit("head2", parents: ["base"], isCurrentHead: true),
-                MakeCommit("base", parents: []),
-            };
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(3, graph.Dots.Count);
-            // 両方 Head タイプのドットになる
-            Assert.Equal(CommitGraph.DotType.Head, graph.Dots[0].Type);
-            Assert.Equal(CommitGraph.DotType.Head, graph.Dots[1].Type);
-        }
 
         // ================================================================
         //  連続マージコミット

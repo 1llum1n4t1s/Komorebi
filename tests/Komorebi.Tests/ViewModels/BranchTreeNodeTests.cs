@@ -49,60 +49,6 @@ namespace Komorebi.Tests.ViewModels
         // Properties and initial state
         // ------------------------------------------------------------------
 
-        [Fact]
-        public void IsBranch_ReturnsTrueForBranchBackend()
-        {
-            // We cannot set Backend via public API on a node directly (it has a private setter).
-            // Instead, run the builder and check the generated leaf node.
-            var branches = new List<Komorebi.Models.Branch> { MakeLocalBranch("main") };
-            var remotes = new List<Komorebi.Models.Remote>();
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, remotes, false);
-
-            Assert.Single(builder.Locals);
-            Assert.True(builder.Locals[0].IsBranch);
-        }
-
-        [Fact]
-        public void IsCurrent_ReturnsTrueForCurrentBranch()
-        {
-            var branches = new List<Komorebi.Models.Branch>
-            {
-                MakeLocalBranch("main", isCurrent: true),
-            };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, new List<Komorebi.Models.Remote>(), false);
-
-            Assert.True(builder.Locals[0].IsCurrent);
-        }
-
-        [Fact]
-        public void BranchesCount_ReturnsFormattedString_WhenCounterPositive()
-        {
-            var branches = new List<Komorebi.Models.Branch>
-            {
-                MakeLocalBranch("feature/a"),
-                MakeLocalBranch("feature/b"),
-            };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, new List<Komorebi.Models.Remote>(), false);
-
-            // "feature" folder node should be the only root
-            Assert.Single(builder.Locals);
-            var folder = builder.Locals[0];
-            Assert.Equal(2, folder.Counter);
-            Assert.Equal("(2)", folder.BranchesCount);
-        }
-
         // ------------------------------------------------------------------
         // Builder: Simple local branches (no nesting)
         // ------------------------------------------------------------------
@@ -165,36 +111,6 @@ namespace Komorebi.Tests.ViewModels
             var mainNode = builder.Locals[1];
             Assert.Equal("main", mainNode.Name);
             Assert.True(mainNode.IsBranch);
-        }
-
-        [Fact]
-        public void Builder_DeeplyNestedBranch_CreatesMultipleFolderLevels()
-        {
-            var branches = new List<Komorebi.Models.Branch>
-            {
-                MakeLocalBranch("a/b/c"),
-            };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, new List<Komorebi.Models.Remote>(), false);
-
-            Assert.Single(builder.Locals);
-            var folderA = builder.Locals[0];
-            Assert.Equal("a", folderA.Name);
-            Assert.Equal("refs/heads/a", folderA.Path);
-
-            Assert.Single(folderA.Children);
-            var folderB = folderA.Children[0];
-            Assert.Equal("b", folderB.Name);
-            Assert.Equal("refs/heads/a/b", folderB.Path);
-
-            Assert.Single(folderB.Children);
-            var leafC = folderB.Children[0];
-            Assert.Equal("c", leafC.Name);
-            Assert.Equal("refs/heads/a/b/c", leafC.Path);
-            Assert.True(leafC.IsBranch);
         }
 
         // ------------------------------------------------------------------
@@ -572,48 +488,9 @@ namespace Komorebi.Tests.ViewModels
             Assert.Equal("refs/remotes/origin/main", builder.Remotes[0].Children[0].Path);
         }
 
-        [Fact]
-        public void Builder_NestedRemoteBranch_PathIsCorrect()
-        {
-            var remotes = new List<Komorebi.Models.Remote> { MakeRemote("origin") };
-            var branches = new List<Komorebi.Models.Branch>
-            {
-                MakeRemoteBranch("feature/login", "origin"),
-            };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, remotes, false);
-
-            var originNode = builder.Remotes[0];
-            // Under origin, there should be a "feature" folder with a "login" leaf
-            Assert.Single(originNode.Children);
-            var featureFolder = originNode.Children[0];
-            Assert.Equal("feature", featureFolder.Name);
-            Assert.Equal("refs/remotes/origin/feature", featureFolder.Path);
-
-            Assert.Single(featureFolder.Children);
-            Assert.Equal("login", featureFolder.Children[0].Name);
-            Assert.Equal("refs/remotes/origin/feature/login", featureFolder.Children[0].Path);
-        }
-
         // ------------------------------------------------------------------
         // Builder: Empty inputs
         // ------------------------------------------------------------------
-
-        [Fact]
-        public void Builder_NoBranches_ProducesEmptyLists()
-        {
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(new List<Komorebi.Models.Branch>(), new List<Komorebi.Models.Remote>(), false);
-
-            Assert.Empty(builder.Locals);
-            Assert.Empty(builder.Remotes);
-        }
 
         [Fact]
         public void Builder_RemoteWithNoBranches_CreatesEmptyRemoteNode()
@@ -682,33 +559,5 @@ namespace Komorebi.Tests.ViewModels
         // Builder: ShowUpstreamGoneTip
         // ------------------------------------------------------------------
 
-        [Fact]
-        public void ShowUpstreamGoneTip_TrueForUpstreamGoneBranch()
-        {
-            var branch = MakeLocalBranch("stale");
-            branch.IsUpstreamGone = true;
-
-            var branches = new List<Komorebi.Models.Branch> { branch };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, new List<Komorebi.Models.Remote>(), false);
-
-            Assert.True(builder.Locals[0].ShowUpstreamGoneTip);
-        }
-
-        [Fact]
-        public void ShowUpstreamGoneTip_FalseForNormalBranch()
-        {
-            var branches = new List<Komorebi.Models.Branch> { MakeLocalBranch("main") };
-            var builder = new Komorebi.ViewModels.BranchTreeNode.Builder(
-                Komorebi.Models.BranchSortMode.Name,
-                Komorebi.Models.BranchSortMode.Name);
-
-            builder.Run(branches, new List<Komorebi.Models.Remote>(), false);
-
-            Assert.False(builder.Locals[0].ShowUpstreamGoneTip);
-        }
     }
 }

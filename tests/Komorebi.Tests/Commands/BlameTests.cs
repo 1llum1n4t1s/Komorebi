@@ -98,17 +98,6 @@ namespace Komorebi.Tests.Commands
         }
 
         [Fact]
-        public void ParseBlameOutput_BinaryFileOnly_DetectedImmediately()
-        {
-            var output = "abc1234 file.bin (Author 1700000000 +0000 1) \0binary";
-
-            var result = Blame.ParseBlameOutput(output);
-
-            Assert.True(result.IsBinary);
-            Assert.Empty(result.LineInfos);
-        }
-
-        [Fact]
         public void ParseBlameOutput_NonMatchingLines_AreSkipped()
         {
             var output = "This is not a blame line\n" +

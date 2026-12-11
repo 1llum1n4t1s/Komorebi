@@ -60,9 +60,25 @@ public class BinaryFileViewer : ObservableObject
         }
         finally
         {
-            if (temporary is not null)
-                System.IO.File.Delete(temporary);
+            // 一時ファイルの削除失敗（ロック中など）で IsLoading が true のまま残らないよう、先に確定させる。
             IsLoading = false;
+            TryDeleteTemporary(temporary);
+        }
+    }
+
+    /// <summary>所有権を BinaryFile へ移せなかった一時ファイルを削除する。失敗は無視する（次回の一時領域掃除に任せる）。</summary>
+    internal static void TryDeleteTemporary(string? temporary)
+    {
+        if (temporary is null)
+            return;
+
+        try
+        {
+            System.IO.File.Delete(temporary);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Models.Logger.Log($"一時ファイルの削除に失敗: {temporary} - {ex.Message}", Models.LogLevel.Warning);
         }
     }
 

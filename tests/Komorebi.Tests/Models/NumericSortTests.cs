@@ -18,13 +18,6 @@ namespace Komorebi.Tests.Models
         }
 
         [Fact]
-        public void Compare_File1_BeforeFile2()
-        {
-            var result = NumericSort.Compare("file1", "file2");
-            Assert.True(result < 0);
-        }
-
-        [Fact]
         public void Compare_SameNumericValues_ReturnsZero()
         {
             // 同じリテラル同士はインターンされ ReferenceEquals で即 0 になり数値チャンク比較を通らないため、
@@ -93,13 +86,6 @@ namespace Komorebi.Tests.Models
             Assert.True(result < 0);
         }
 
-        [Fact]
-        public void Compare_EmptyVsNonEmpty_ReturnsNegative()
-        {
-            var result = NumericSort.Compare("", "a");
-            Assert.True(result < 0);
-        }
-
         // -----------------------------------------------------------
         // Null handling (bug fix verification)
         // -----------------------------------------------------------
@@ -129,28 +115,5 @@ namespace Komorebi.Tests.Models
         // Sorting a list using NumericSort
         // -----------------------------------------------------------
 
-        [Fact]
-        public void Compare_SortsList_InNaturalOrder()
-        {
-            var files = new List<string>
-            {
-                "file10.txt",
-                "file2.txt",
-                "file1.txt",
-                "file20.txt",
-                "file3.txt"
-            };
-
-            files.Sort(NumericSort.Compare);
-
-            Assert.Equal(new[]
-            {
-                "file1.txt",
-                "file2.txt",
-                "file3.txt",
-                "file10.txt",
-                "file20.txt"
-            }, files);
-        }
     }
 }

@@ -114,7 +114,7 @@
                                IsVisible="{Binding !Node.IsRepository}"
                                IsHitTestVisible="False"/>
 
-                    <Button Grid.Column="2"
+                    <Button AutomationProperties.Name="{DynamicResource Text.PageTabBar.Tab.Close}" Grid.Column="2"
                             Classes="icon_button"
                             Width="14" Height="12" Margin="12,0"
                             Click="OnCloseTab">
@@ -145,7 +145,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
 
-        <Button Classes="icon_button"
+        <Button AutomationProperties.Name="{DynamicResource Text.PageTabBar.New}" Classes="icon_button"
                 Width="16" Height="16"
                 Margin="8,2,8,0"
                 Command="{Binding AddNewTab}"
@@ -171,7 +171,7 @@
         <Path Width="8" Height="14" Stretch="Fill" Data="{StaticResource Icons.TriangleRight}"/>
       </RepeatButton>
 
-      <Button Classes="icon_button" Width="16" Height="28" Margin="4,2,0,0" Command="{Binding AddNewTab}">
+      <Button AutomationProperties.Name="{DynamicResource Text.PageTabBar.New}" Classes="icon_button" Width="16" Height="28" Margin="4,2,0,0" Command="{Binding AddNewTab}">
         <ToolTip.Tip>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="{DynamicResource Text.PageTabBar.New}" VerticalAlignment="Center"/>

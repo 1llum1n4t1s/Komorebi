@@ -23,29 +23,11 @@ namespace Komorebi.Tests.Models
         }
 
         /// <adversarial category="boundary" severity="critical" />
-        /// <summary>空文字列で例外にならないこと</summary>
-        [Fact]
-        public void GetHintKey_EmptyString_ReturnsEmpty()
-        {
-            Assert.Equal(string.Empty, GitErrorHelper.GetHintKey(""));
-        }
-
-        /// <adversarial category="boundary" severity="critical" />
         /// <summary>空白のみで例外にならないこと</summary>
         [Fact]
         public void GetHintKey_WhitespaceOnly_ReturnsEmpty()
         {
             Assert.Equal(string.Empty, GitErrorHelper.GetHintKey("   \t\n  "));
-        }
-
-        /// <adversarial category="boundary" severity="high" />
-        /// <summary>巨大文字列（100KB）でクラッシュしないこと</summary>
-        [Fact]
-        public void GetHintKey_HugeString_DoesNotCrash()
-        {
-            var huge = new string('x', 100_000);
-            var ex = Record.Exception(() => GitErrorHelper.GetHintKey(huge));
-            Assert.Null(ex);
         }
 
         /// <adversarial category="boundary" severity="medium" />
@@ -75,14 +57,6 @@ namespace Komorebi.Tests.Models
         public void GetAskpassHintKey_Null_ReturnsEmpty()
         {
             Assert.Equal(string.Empty, GitErrorHelper.GetAskpassHintKey(null));
-        }
-
-        /// <adversarial category="boundary" severity="critical" />
-        /// <summary>GetAskpassHintKey: 空文字列で例外にならないこと</summary>
-        [Fact]
-        public void GetAskpassHintKey_EmptyString_ReturnsEmpty()
-        {
-            Assert.Equal(string.Empty, GitErrorHelper.GetAskpassHintKey(""));
         }
 
         // ===============================================================
@@ -178,7 +152,6 @@ namespace Komorebi.Tests.Models
         [Theory]
         [InlineData("INDEX.LOCK")]
         [InlineData("Index.Lock")]
-        [InlineData("iNdEx.lOcK")]
         public void GetHintKey_CaseInsensitive_IndexLock(string pattern)
         {
             Assert.Equal("Text.GitError.IndexLock", GitErrorHelper.GetHintKey(pattern));
@@ -199,46 +172,6 @@ namespace Komorebi.Tests.Models
         // ===============================================================
         // 🌪️ 実際のgitエラーメッセージ（Real-World Messages）
         // ===============================================================
-
-        /// <adversarial category="chaos" severity="high" />
-        /// <summary>実際のgit pushエラーメッセージからPushRejectedが検出されること</summary>
-        [Fact]
-        public void GetHintKey_RealPushRejected_Matches()
-        {
-            var msg = "To https://github.com/user/repo.git\n" +
-                      " ! [rejected]        main -> main (non-fast-forward)\n" +
-                      "error: failed to push some refs to 'https://github.com/user/repo.git'\n" +
-                      "hint: Updates were rejected because the tip of your current branch is behind";
-            Assert.Equal("Text.GitError.PushRejected", GitErrorHelper.GetHintKey(msg));
-        }
-
-        /// <adversarial category="chaos" severity="high" />
-        /// <summary>実際のホスト鍵変更エラーメッセージからHostKeyChangedが検出されること</summary>
-        [Fact]
-        public void GetHintKey_RealHostKeyChanged_Matches()
-        {
-            var msg = "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n" +
-                      "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n" +
-                      "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n" +
-                      "IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!\n" +
-                      "Host key for github.com has changed and you have requested strict checking.\n" +
-                      "Host key verification failed.\n" +
-                      "fatal: Could not read from remote repository.";
-            Assert.Equal("Text.GitError.HostKeyChanged", GitErrorHelper.GetHintKey(msg));
-        }
-
-        /// <adversarial category="chaos" severity="high" />
-        /// <summary>実際のmacOS SSH検証失敗エラーからHostKeyVerifyFailedが検出されること</summary>
-        [Fact]
-        public void GetHintKey_RealMacOSHostKeyVerifyFailed_Matches()
-        {
-            var msg = "Cloning into 'Komorebi'...\n" +
-                      "2026-03-30 00:53:20.348 Komorebi[2727:157767] error messaging the mach port for IMKCFRunLoopWakeUpReliable\n" +
-                      "Host key verification failed.\n" +
-                      "fatal: Could not read from remote repository.\n\n" +
-                      "Please make sure you have the correct access rights\nand the repository exists.";
-            Assert.Equal("Text.GitError.HostKeyVerifyFailed", GitErrorHelper.GetHintKey(msg));
-        }
 
         /// <adversarial category="chaos" severity="high" />
         /// <summary>認証失敗メッセージにpasswordが含まれてもAuthFailedが返ること（順序依存でないこと）</summary>

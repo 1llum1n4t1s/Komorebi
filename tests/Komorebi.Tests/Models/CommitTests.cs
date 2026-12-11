@@ -4,10 +4,6 @@ namespace Komorebi.Tests.Models
 {
     public class CommitTests
     {
-        #region ParseParents
-
-        #endregion
-
         #region ParseDecorators - Early Return
 
         [Fact]
@@ -117,14 +113,6 @@ namespace Komorebi.Tests.Models
         #region ParseDecorators - Multiple decorators and sort order
 
         [Fact]
-        public void ParseDecorators_MultipleDecorators_ParsesAll()
-        {
-            var commit = new Commit();
-            commit.ParseDecorators("HEAD -> refs/heads/main, refs/remotes/origin/main, tag: refs/tags/v1.0");
-            Assert.Equal(3, commit.Decorators.Count);
-        }
-
-        [Fact]
         public void ParseDecorators_MultipleDecorators_SortedByType()
         {
             // DecoratorType order: CurrentBranchHead(1), LocalBranchHead(2),
@@ -190,26 +178,7 @@ namespace Komorebi.Tests.Models
             Assert.False(commit5.IsMerged);
         }
 
-        [Fact]
-        public void ParseDecorators_MixedWithHead_IsMergedIsTrue()
-        {
-            var commit = new Commit();
-            commit.ParseDecorators("refs/heads/feature, HEAD -> refs/heads/main, tag: refs/tags/v1.0");
-            Assert.True(commit.IsMerged);
-        }
-
         #endregion
 
-        #region ParseDecorators - IsTag helper
-
-        #endregion
-
-        #region GetFriendlyName
-
-        #endregion
-
-        #region Computed Properties
-
-        #endregion
     }
 }

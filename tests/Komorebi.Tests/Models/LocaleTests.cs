@@ -2,26 +2,6 @@ namespace Komorebi.Tests.Models
 {
     public class LocaleTests
     {
-        #region Constructor
-
-        #endregion
-
-        #region Supported List
-
-        #endregion
-
-        #region Key Format Validation
-
-        #endregion
-
-        #region Expected Locales
-
-        #endregion
-
-        #region Locale Files Correspondence
-
-        #endregion
-
         #region Placeholders
 
         /// <summary>

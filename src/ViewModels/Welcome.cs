@@ -98,8 +98,8 @@ public class Welcome : ObservableObject
             List<RepositoryNode> nodes = [];
             nodes.AddRange(Preferences.Instance.RepositoryNodes);
 
-            foreach (var node in nodes)
-                await node.UpdateStatusAsync(force, token);
+            // 全リポジトリを平坦化して最大 4 件並列で確認する（直列だと件数×git status の時間になる）
+            await RepositoryNode.UpdateStatusAsync(nodes, force, token);
         }
         finally
         {

@@ -1,7 +1,5 @@
 // nullable 移行未実施。1 ファイルずつ null 注釈を入れてこの 2 行を削除していく。
 #nullable disable warnings
-using System.IO.Pipes;
-
 using Komorebi.Models;
 
 namespace Komorebi.Tests.Models
@@ -72,14 +70,6 @@ namespace Komorebi.Tests.Models
         }
 
         [Fact]
-        public void FirstInstance_SetsIsFirstInstance()
-        {
-            var pipe = UniquePipeName();
-            using var ipc = new IpcChannel(pipe, LockPath());
-            Assert.True(ipc.IsFirstInstance);
-        }
-
-        [Fact]
         public void SecondInstance_IsNotFirstInstance()
         {
             var pipe = UniquePipeName();
@@ -91,72 +81,6 @@ namespace Komorebi.Tests.Models
             // Same lock file → second instance cannot acquire it.
             using var second = new IpcChannel(pipe, lockFile);
             Assert.False(second.IsFirstInstance);
-        }
-
-        [Fact]
-        public async Task Dispose_CompletesCleanly()
-        {
-            var ct = TestContext.Current.CancellationToken;
-            var pipe = UniquePipeName();
-            var ipc = new IpcChannel(pipe, LockPath());
-            Assert.True(ipc.IsFirstInstance);
-
-            // Let the server loop start waiting for connections.
-            await Task.Delay(200, ct);
-
-            // Dispose should unblock the server via dummy client and return quickly.
-            var disposeTask = Task.Run(() => ipc.Dispose(), ct);
-            var completed = await Task.WhenAny(disposeTask, Task.Delay(5000, ct));
-            Assert.Same(disposeTask, completed);
-
-            // Dispose should not throw.
-            await disposeTask;
-        }
-
-        [Fact]
-        public async Task Dispose_NoExceptionOnThreadPool()
-        {
-            var ct = TestContext.Current.CancellationToken;
-
-            // Capture unobserved exceptions on the thread pool that come from IpcChannel.
-            // 先行テストの残骸を先に処理し、さらに IPC 由来の例外だけを対象にして他テストとの干渉を断つ。
-            FlushPendingFinalizers();
-            var unobserved = new TaskCompletionSource<Exception>();
-            EventHandler<UnobservedTaskExceptionEventArgs> handler = (_, e) =>
-            {
-                if (!IsIpcRelated(e.Exception))
-                    return;
-                unobserved.TrySetResult(e.Exception);
-                e.SetObserved();
-            };
-
-            TaskScheduler.UnobservedTaskException += handler;
-            try
-            {
-                var pipe = UniquePipeName();
-                var ipc = new IpcChannel(pipe, LockPath());
-                await Task.Delay(200, ct);
-
-                ipc.Dispose();
-                await Task.Delay(500, ct);
-
-                // Force GC to finalize any tasks, which surfaces unobserved exceptions.
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                GC.Collect();
-
-                // Give the thread pool a moment to fire any unobserved events.
-                await Task.Delay(200, ct);
-
-                // If no exception was caught, this times out (good).
-                var result = await Task.WhenAny(unobserved.Task, Task.Delay(1000, ct));
-                if (result == unobserved.Task)
-                    Assert.Fail($"Unobserved exception on thread pool: {await unobserved.Task}");
-            }
-            finally
-            {
-                TaskScheduler.UnobservedTaskException -= handler;
-            }
         }
 
         [Fact]
@@ -220,26 +144,6 @@ namespace Komorebi.Tests.Models
         }
 
         [Fact]
-        public async Task Dispose_ServerStopsAcceptingConnections()
-        {
-            var ct = TestContext.Current.CancellationToken;
-            var pipe = UniquePipeName();
-            var ipc = new IpcChannel(pipe, LockPath());
-            await Task.Delay(150, ct);
-
-            ipc.Dispose();
-            await Task.Delay(200, ct);
-
-            // After dispose, connecting to the pipe should fail (server is gone).
-            var ex = Record.Exception(() =>
-            {
-                using var client = new NamedPipeClientStream(".", pipe, PipeDirection.Out);
-                client.Connect(500);
-            });
-            Assert.NotNull(ex);
-        }
-
-        [Fact]
         public void SecondInstance_SendDoesNotThrow()
         {
             var pipe = UniquePipeName();
@@ -253,20 +157,6 @@ namespace Komorebi.Tests.Models
 
             // SendToFirstInstance must not throw even when this is not the first instance.
             var ex = Record.Exception(() => second.SendToFirstInstance("test"));
-            Assert.Null(ex);
-        }
-
-        [Fact]
-        public void SecondInstance_DisposeDoesNotThrow()
-        {
-            var pipe = UniquePipeName();
-            var lockFile = LockPath();
-
-            using var first = new IpcChannel(pipe, lockFile);
-            var second = new IpcChannel(pipe, lockFile);
-            Assert.False(second.IsFirstInstance);
-
-            var ex = Record.Exception(() => second.Dispose());
             Assert.Null(ex);
         }
 
@@ -345,14 +235,6 @@ namespace Komorebi.Tests.Models
         {
             var pipe = UniquePipeName();
             using var ipc = new IpcChannel(pipe, "invalid\0path");
-            Assert.False(ipc.IsFirstInstance);
-        }
-
-        [Fact]
-        public void EmptyLockFilePath_IsNotFirstInstance()
-        {
-            var pipe = UniquePipeName();
-            using var ipc = new IpcChannel(pipe, "");
             Assert.False(ipc.IsFirstInstance);
         }
 

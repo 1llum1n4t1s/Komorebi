@@ -6,14 +6,6 @@ namespace Komorebi.Tests.Models
 {
     public class BranchTests
     {
-        #region FriendlyName
-
-        #endregion
-
-        #region HasWorktree
-
-        #endregion
-
         #region TrackStatusDescription
 
         [Fact]
@@ -62,12 +54,5 @@ namespace Komorebi.Tests.Models
 
         #endregion
 
-        #region IsTrackStatusVisible
-
-        #endregion
-
-        #region IsUnpublished
-
-        #endregion
     }
 }

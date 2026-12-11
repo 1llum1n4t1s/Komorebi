@@ -137,7 +137,7 @@
                          FontSize="11"
                          TextTrimming="CharacterEllipsis"/>
 
-              <Button Grid.Column="2"
+              <Button AutomationProperties.Name="{DynamicResource Text.Open}" Grid.Column="2"
                       Classes="icon_button"
                       Width="28"
                       Background="Transparent"

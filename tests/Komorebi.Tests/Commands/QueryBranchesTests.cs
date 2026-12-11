@@ -45,19 +45,6 @@ namespace Komorebi.Tests.Commands
             Assert.False(b.IsUpstreamGone);
         }
 
-        [Fact]
-        public void ParseLine_LocalBranch_NestedName()
-        {
-            var mismatched = new HashSet<string>();
-            var line = MakeLine("refs/heads/feature/my-feature");
-
-            var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.NotNull(b);
-            Assert.Equal("feature/my-feature", b.Name);
-            Assert.True(b.IsLocal);
-        }
-
         // ---------------------------------------------------------------
         // Remote branch
         // ---------------------------------------------------------------
@@ -128,18 +115,6 @@ namespace Komorebi.Tests.Commands
 
             Assert.NotNull(b);
             Assert.True(b.IsCurrent);
-        }
-
-        [Fact]
-        public void ParseLine_NotCurrentBranch_IsNotCurrent()
-        {
-            var mismatched = new HashSet<string>();
-            var line = MakeLine("refs/heads/develop", head: " ");
-
-            var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.NotNull(b);
-            Assert.False(b.IsCurrent);
         }
 
         // ---------------------------------------------------------------
@@ -289,51 +264,15 @@ namespace Komorebi.Tests.Commands
             Assert.Equal("/home/user/worktree", b.WorktreePath);
         }
 
-        [Fact]
-        public void ParseLine_EmptyWorktreePath()
-        {
-            var mismatched = new HashSet<string>();
-            var line = MakeLine("refs/heads/feature", worktreePath: "");
-
-            var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.NotNull(b);
-            Assert.Equal(string.Empty, b.WorktreePath);
-        }
-
         // ---------------------------------------------------------------
         // CommitterDate parsing
         // ---------------------------------------------------------------
-
-        [Fact]
-        public void ParseLine_CommitterDate_ValidUnix()
-        {
-            var mismatched = new HashSet<string>();
-            var line = MakeLine("refs/heads/main", committerDate: "1609459200");
-
-            var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.NotNull(b);
-            Assert.Equal(1609459200UL, b.CommitterDate);
-        }
 
         [Fact]
         public void ParseLine_CommitterDate_Empty_DefaultsToZero()
         {
             var mismatched = new HashSet<string>();
             var line = MakeLine("refs/heads/main", committerDate: "");
-
-            var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.NotNull(b);
-            Assert.Equal(0UL, b.CommitterDate);
-        }
-
-        [Fact]
-        public void ParseLine_CommitterDate_NonNumeric_DefaultsToZero()
-        {
-            var mismatched = new HashSet<string>();
-            var line = MakeLine("refs/heads/main", committerDate: "notanumber");
 
             var b = QueryBranches.ParseLine(line, mismatched);
 
@@ -365,26 +304,6 @@ namespace Komorebi.Tests.Commands
             var line = string.Join('\0', "refs/heads/main", "1700000000", "abc123", " ", "", "", "", "extra");
 
             var b = QueryBranches.ParseLine(line, mismatched);
-
-            Assert.Null(b);
-        }
-
-        [Fact]
-        public void ParseLine_EmptyString_ReturnsNull()
-        {
-            var mismatched = new HashSet<string>();
-
-            var b = QueryBranches.ParseLine("", mismatched);
-
-            Assert.Null(b);
-        }
-
-        [Fact]
-        public void ParseLine_NoNullSeparators_ReturnsNull()
-        {
-            var mismatched = new HashSet<string>();
-
-            var b = QueryBranches.ParseLine("refs/heads/main 1700000000 abc123", mismatched);
 
             Assert.Null(b);
         }

@@ -128,12 +128,10 @@ public class CommitTimeTextBlock : TextBlock
 
         _refreshTimer = DispatcherTimer.Run(() =>
         {
-            Dispatcher.UIThread.Invoke(() =>
-            {
-                var text = GetDisplayText();
-                if (!text.Equals(Text, StringComparison.Ordinal))
-                    Text = text;
-            });
+            // DispatcherTimer のコールバックは UI スレッドで実行されるため、直接更新する
+            var text = GetDisplayText();
+            if (!text.Equals(Text, StringComparison.Ordinal))
+                Text = text;
 
             return true;
         }, TimeSpan.FromSeconds(10));

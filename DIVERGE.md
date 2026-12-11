@@ -62,6 +62,14 @@ cherry-pick による上流追従戦略 (`Upstream-Faithful Policy`、[AGENTS.md
 | XML doc コメント | 英語 | **日本語 + WHY 中心** | 日本語チームの可読性 |
 | Collection expression | `new List<T>()` | **`[]` 構文** (C# 12+) | 短縮記法 |
 | ロック解除 → Mark*DirtyManually | 同期実装 | **ブロックスコープ + ロック解除後に Mark** | FSW バッファイベント競合の根絶（[docs/PITFALLS.md](docs/PITFALLS.md) 参照） |
+| `Command.ReadToEnd` / `OS.UpdateGitVersion` の stdout/stderr 読取 | `Task.Run` で stderr を別スレッド読取 | **.NET 11 `Process.ReadAllText()`** | 追加スレッド不要で同時読取を保証（大量 stderr での検証あり） |
+| `AvatarManager` の取得ループ | 100ms ポーリング | **`SemaphoreSlim` シグナル待ち + 開始済みダウンロードの完了待ち後に終了** | アイドル時の起床をなくし、Stop 時の破棄済みセマフォ Release 例外を防ぐ |
+| `RepositoryNode.UpdateStatusAsync` / `Welcome.UpdateStatusAsync` | 子ノードを直列 await | **リポジトリ単位に平坦化し最大 4 並列** | Welcome 画面の状態確認時間を件数比例から短縮 |
+| 起動引数パスの正規化 / IPC 受信側の bare 判定 | 通常起動は相対パスのまま、IPC 受信は bare 判定なし | **`Models.StartupPath.Normalize` を通常起動と IPC 転送で共通化し、IPC 受信にも bare 判定** | 相対 Id のノード保存と、bare リポジトリが二重起動経由で開けない問題の解消 |
+| `HTTPSValidator` の判定 | 同一 `TcpClient` で 443→80、タイムアウトなし | **別 `TcpClient` + `CancellationToken` タイムアウト（`ProbeAsync`）** | 未完了接続での誤判定とハンドシェイクのハング防止。旧コードは 443 の接続拒否・DNS 失敗で false（http）になっていたが、コメントと上流の意図どおり「両方不通なら対応（true）」に揃えた（`Remote.cs` の SSH リモートの「ブラウザで開く」URL が https 側になる） |
+| `RepositorySettings.Get` の元ハッシュ | `Task.Run` で後から計算 | **読込時に同期確定 + 破損 JSON の警告ログ** | 読込直後の変更が保存されなくなる競合の解消 |
+| `BinaryFileViewer` の一時ファイル削除 | `finally` で無保護に削除してから `IsLoading=false` | **`IsLoading=false` を先に確定し、削除失敗は握ってログ** | 削除例外で読込中表示が残る不具合の解消 |
+| アイコンだけのボタン | `ToolTip.Tip` のみ | **`AutomationProperties.Name` を同じ文言で付与** | Avalonia は ToolTip からアクセシブル名を導出しないため |
 
 ## 8. CI / サプライチェーン保護
 

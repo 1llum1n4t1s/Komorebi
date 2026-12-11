@@ -1043,7 +1043,11 @@ public partial class App : Application
         if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.Shutdown(exitCode);
         else
+        {
+            // Environment.Exit は finally を実行しないため、Logger を明示的にフラッシュする。
+            Models.Logger.Dispose();
             Environment.Exit(exitCode);
+        }
     }
     #endregion
 
@@ -1144,14 +1148,8 @@ public partial class App : Application
             _ipcChannel = new Models.IpcChannel();
             if (_ipcChannel.State == Models.IpcChannelState.LockUnavailable)
             {
-                var arg = desktop.Args is { Length: > 0 } ? desktop.Args[0] : string.Empty;
-                if (!string.IsNullOrEmpty(arg))
-                {
-                    // パス区切りをスラッシュに正規化し、末尾スラッシュ・引用符・空白を除去する
-                    arg = arg.Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
-                    if (arg.Length > 0 && !Path.IsPathFullyQualified(arg))
-                        arg = Path.GetFullPath(arg);
-                }
+                // 通常起動（TryLaunchAsNormal）と同じ規則で正規化し、相対パスは絶対パスにして転送する
+                var arg = Models.StartupPath.Normalize(desktop.Args is { Length: > 0 } ? desktop.Args[0] : string.Empty);
 
                 // 上流との差分: ロック競合中の起動レースは再送し、相手の終了後はロックを再取得する。
                 // 送信成功だけを正常な二重起動終了として扱う。
@@ -1214,8 +1212,12 @@ public partial class App : Application
                     // macOS: 上記 ShutdownRequested 経由で Quit(0) → desktop.Shutdown() の流れを
                     // 踏んだ後でも、Avalonia 側の exit() 呼び出しで C++ デストラクタが走る恐れが
                     // あるため、Exit イベント時点で強制終了してフェイルセーフにする。
+                    // Kill は Main の finally（Logger.Dispose）より先に走るため、ここでフラッシュしておく。
                     if (OperatingSystem.IsMacOS())
+                    {
+                        Models.Logger.Dispose();
                         Process.GetCurrentProcess().Kill();
+                    }
                 };
                 TryLaunchAsNormal(desktop);
             }
@@ -1554,9 +1556,9 @@ public partial class App : Application
         string startupRepo = null;
         if (desktop.Args is { Length: 1 })
         {
-            // パス区切りをスラッシュに正規化し、末尾スラッシュ・引用符・空白を除去する
-            var arg = desktop.Args[0].Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
-            if (Directory.Exists(arg))
+            // 区切り・末尾スラッシュ・引用符を正規化し、相対パスは絶対パスにする（IPC 転送側と共通）
+            var arg = Models.StartupPath.Normalize(desktop.Args[0]);
+            if (arg.Length > 0 && Directory.Exists(arg))
                 startupRepo = arg;
         }
 
@@ -1591,7 +1593,7 @@ public partial class App : Application
             _launcher.ActivePage.Popup = new ViewModels.InitSetup();
         }
 
-        // 起動時の自動更新チェック（1日1回、更新がある場合のみダイアログ表示）
+        // 起動時の自動更新チェック（起動のたびに確認し、更新がある場合のみダイアログ表示）
 #if !DISABLE_UPDATE_DETECTION
         if (pref.Check4UpdatesOnStartup)
             Check4Update(false);
@@ -1616,14 +1618,17 @@ public partial class App : Application
     {
         if (!string.IsNullOrEmpty(repo) && Directory.Exists(repo))
         {
-            // gitリポジトリのルートパスを取得する
-            var test = new Commands.QueryRepositoryRootPath(repo).GetResult();
-            if (test.IsSuccess && !string.IsNullOrEmpty(test.StdOut))
+            // bare リポジトリは --show-toplevel が失敗するため、通常起動（Launcher.TryOpenRepositoryFromPath）と
+            // 同じく先に bare 判定し、パスをそのまま開く。そうでなければ gitリポジトリのルートパスを取得する。
+            var isBare = new Commands.IsBareRepository(repo).GetResult();
+            var test = isBare ? null : new Commands.QueryRepositoryRootPath(repo).GetResult();
+            if (isBare || (test.IsSuccess && !string.IsNullOrEmpty(test.StdOut)))
             {
+                var root = isBare ? repo : test.StdOut.Trim();
                 Dispatcher.UIThread.Invoke(() =>
                 {
                     // リポジトリノードを検索または追加し、タブで開く
-                    var node = ViewModels.Preferences.Instance.FindOrAddNodeByRepositoryPath(test.StdOut.Trim(), null, false);
+                    var node = ViewModels.Preferences.Instance.FindOrAddNodeByRepositoryPath(root, null, false);
                     ViewModels.Welcome.Instance.Refresh();
                     _launcher?.OpenRepositoryInTab(node, null);
 

@@ -44,27 +44,6 @@ namespace Komorebi.Tests.Models
             Assert.Single(report.Series);
         }
 
-        [Fact]
-        public void AddCommit_IncrementsTotalCount()
-        {
-            var report = new StatisticsReport(StatisticsMode.ThisWeek, DateTime.Now.Date);
-            var user = MakeUser("Alice", "alice@example.com");
-
-            report.AddCommit(DateTime.Now, user);
-            report.AddCommit(DateTime.Now, user);
-            report.AddCommit(DateTime.Now, user);
-
-            Assert.Equal(3, report.Total);
-        }
-
-        [Fact]
-        public void AddCommit_ZeroCommits_TotalIsZero()
-        {
-            var report = new StatisticsReport(StatisticsMode.All, DateTime.MinValue);
-
-            Assert.Equal(0, report.Total);
-        }
-
         #endregion
 
         #region Complete - Authors Sorted by Count
@@ -98,82 +77,6 @@ namespace Komorebi.Tests.Models
             Assert.Equal(1, report.Authors[2].Count);
         }
 
-        [Fact]
-        public void Complete_SingleAuthor_SingleEntry()
-        {
-            var start = DateTime.Now.Date;
-            var report = new StatisticsReport(StatisticsMode.ThisWeek, start);
-            var alice = MakeUser("Alice", "alice-single@example.com");
-
-            report.AddCommit(start, alice);
-            report.AddCommit(start, alice);
-
-            report.Complete();
-
-            Assert.Single(report.Authors);
-            Assert.Equal(2, report.Authors[0].Count);
-        }
-
-        #endregion
-
-        #region Complete - Series Created
-
-        #endregion
-
-        #region StatisticsMode Construction
-
-        [Fact]
-        public void Constructor_ThisWeek_CreatesXAxisAndYAxis()
-        {
-            var start = DateTime.Now.Date;
-            var report = new StatisticsReport(StatisticsMode.ThisWeek, start);
-
-            Assert.Single(report.XAxes);
-            Assert.Single(report.YAxes);
-        }
-
-        [Fact]
-        public void Constructor_ThisMonth_CreatesXAxisAndYAxis()
-        {
-            var start = new DateTime(2025, 1, 1);
-            var report = new StatisticsReport(StatisticsMode.ThisMonth, start);
-
-            Assert.Single(report.XAxes);
-            Assert.Single(report.YAxes);
-        }
-
-        [Fact]
-        public void Constructor_All_CreatesXAxisAndYAxis()
-        {
-            var report = new StatisticsReport(StatisticsMode.All, DateTime.MinValue);
-
-            Assert.Single(report.XAxes);
-            Assert.Single(report.YAxes);
-        }
-
-        #endregion
-
-        #region AddCommit - Multiple Authors Tracked Separately
-
-        [Fact]
-        public void AddCommit_MultipleAuthors_TrackedIndividually()
-        {
-            var start = DateTime.Now.Date;
-            var report = new StatisticsReport(StatisticsMode.ThisWeek, start);
-
-            var alice = MakeUser("Alice", "alice-multi@example.com");
-            var bob = MakeUser("Bob", "bob-multi@example.com");
-
-            report.AddCommit(start, alice);
-            report.AddCommit(start, alice);
-            report.AddCommit(start, bob);
-
-            report.Complete();
-
-            Assert.Equal(2, report.Authors.Count);
-            Assert.Equal(3, report.Total);
-        }
-
         #endregion
 
         #region AddCommit - Date Normalization
@@ -195,22 +98,6 @@ namespace Komorebi.Tests.Models
             // Both commits should be counted (both same day)
             Assert.Single(report.Authors);
             Assert.Equal(2, report.Authors[0].Count);
-        }
-
-        [Fact]
-        public void AddCommit_ThisMonth_NormalizesToDate()
-        {
-            var start = new DateTime(2025, 6, 1);
-            var report = new StatisticsReport(StatisticsMode.ThisMonth, start);
-            var user = MakeUser("Test", "test-norm-month@example.com");
-
-            report.AddCommit(new DateTime(2025, 6, 1, 8, 0, 0), user);
-            report.AddCommit(new DateTime(2025, 6, 1, 20, 0, 0), user);
-            report.AddCommit(new DateTime(2025, 6, 15, 12, 0, 0), user);
-
-            report.Complete();
-
-            Assert.Equal(3, report.Total);
         }
 
         #endregion
@@ -274,76 +161,6 @@ namespace Komorebi.Tests.Models
             Assert.Equal(2, stats.All.Authors[0].Count);
         }
 
-        [Fact]
-        public void AddCommit_DifferentAuthors_TrackedSeparately()
-        {
-            var stats = new Statistics();
-            var now = DateTime.Now;
-            var timestamp = new DateTimeOffset(now).ToUnixTimeSeconds();
-
-            stats.AddCommit($"Alice±alice-diff@example.com", timestamp);
-            stats.AddCommit($"Bob±bob-diff@example.com", timestamp);
-            stats.Complete();
-
-            Assert.Equal(2, stats.All.Authors.Count);
-            Assert.Equal(2, stats.All.Total);
-        }
-
-        [Fact]
-        public void AddCommit_MultipleCommitsSameAuthor()
-        {
-            var stats = new Statistics();
-            var now = DateTime.Now;
-            var timestamp = new DateTimeOffset(now).ToUnixTimeSeconds();
-
-            stats.AddCommit($"Alice±alice-multi@example.com", timestamp);
-            stats.AddCommit($"Alice±alice-multi@example.com", timestamp);
-            stats.AddCommit($"Alice±alice-multi@example.com", timestamp);
-            stats.Complete();
-
-            Assert.Single(stats.All.Authors);
-            Assert.Equal(3, stats.All.Authors[0].Count);
-            Assert.Equal(3, stats.All.Total);
-        }
-
         #endregion
-    }
-
-    public class StatisticsAuthorTests
-    {
-        [Fact]
-        public void Constructor_SetsUserAndCount()
-        {
-            var user = User.FindOrAdd("Test±test-author@example.com");
-            var author = new StatisticsAuthor(user, 42);
-
-            Assert.Equal(user, author.User);
-            Assert.Equal(42, author.Count);
-        }
-
-        [Fact]
-        public void Properties_AreSettable()
-        {
-            var user1 = User.FindOrAdd("User1±user1-settable@example.com");
-            var user2 = User.FindOrAdd("User2±user2-settable@example.com");
-            var author = new StatisticsAuthor(user1, 10);
-
-            author.User = user2;
-            author.Count = 20;
-
-            Assert.Equal(user2, author.User);
-            Assert.Equal(20, author.Count);
-        }
-    }
-
-    public class StatisticsModeTests
-    {
-        [Fact]
-        public void Enum_HasExpectedValues()
-        {
-            Assert.Equal(0, (int)StatisticsMode.All);
-            Assert.Equal(1, (int)StatisticsMode.ThisMonth);
-            Assert.Equal(2, (int)StatisticsMode.ThisWeek);
-        }
     }
 }

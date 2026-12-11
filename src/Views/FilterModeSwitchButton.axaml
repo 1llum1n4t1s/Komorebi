@@ -12,7 +12,7 @@
           Background="Transparent"
           VerticalContentAlignment="Center"
           Click="OnChangeFilterModeButtonClicked"
-          ToolTip.Tip="{DynamicResource Text.Repository.FilterCommits}">
+          ToolTip.Tip="{DynamicResource Text.Repository.FilterCommits}" AutomationProperties.Name="{DynamicResource Text.Repository.FilterCommits}">
     <Grid>
       <Path Width="12" Height="12"
             Data="{StaticResource Icons.Eye}"

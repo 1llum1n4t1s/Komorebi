@@ -43,7 +43,7 @@
 
             <!-- upstream 26fef126: 履歴を現在のブランチと upstream に絞る。上流のツールバー位置ではなく、
                  Komorebi の統一ブランチ操作バーで HEAD 移動ボタンの隣に置く -->
-            <ToggleButton Classes="line_path" Width="28" Height="26" Margin="2,0,0,0" VerticalAlignment="Center"
+            <ToggleButton AutomationProperties.Name="{DynamicResource Text.Repository.FocusOnCurrentBranch}" Classes="line_path" Width="28" Height="26" Margin="2,0,0,0" VerticalAlignment="Center"
                           IsChecked="{Binding FocusOnCurrentBranch, Mode=TwoWay}">
               <ToolTip.Tip>
                 <TextBlock MaxWidth="400" TextWrapping="Wrap" Text="{DynamicResource Text.Repository.FocusOnCurrentBranch}"/>
@@ -53,7 +53,7 @@
           </StackPanel>
 
           <!-- ブランチ作成ボタン -->
-          <Button Grid.Column="1" Classes="icon_button" Width="28" Height="26" Margin="4,0,0,0" VerticalAlignment="Center"
+          <Button AutomationProperties.Name="{DynamicResource Text.Repository.NewBranch}" Grid.Column="1" Classes="icon_button" Width="28" Height="26" Margin="4,0,0,0" VerticalAlignment="Center"
                   Command="{Binding CreateNewBranch}" IsVisible="{Binding !IsBare}"
                   HotKey="{OnPlatform Ctrl+B, macOS=⌘+B}">
             <ToolTip.Tip>
@@ -71,7 +71,7 @@
 
           <!-- Fetch / Pull / Push -->
           <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
-            <v:ModifierButton Classes="icon_button" Width="32" Click="Fetch">
+            <v:ModifierButton AutomationProperties.Name="{DynamicResource Text.Fetch}" Classes="icon_button" Width="32" Click="Fetch">
               <ToolTip.Tip>
                 <StackPanel Orientation="Vertical">
                   <TextBlock Text="{DynamicResource Text.Fetch}"/>
@@ -81,7 +81,7 @@
               <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
             </v:ModifierButton>
 
-            <v:ModifierButton Classes="icon_button" Width="32" Click="Pull" IsVisible="{Binding !IsBare}" IsEnabled="{Binding !IsBare}">
+            <v:ModifierButton AutomationProperties.Name="{DynamicResource Text.Pull}" Classes="icon_button" Width="32" Click="Pull" IsVisible="{Binding !IsBare}" IsEnabled="{Binding !IsBare}">
               <ToolTip.Tip>
                 <StackPanel Orientation="Vertical">
                   <TextBlock Text="{DynamicResource Text.Pull}"/>
@@ -91,7 +91,7 @@
               <Path Width="14" Height="14" Data="{StaticResource Icons.Pull}"/>
             </v:ModifierButton>
 
-            <v:ModifierButton Classes="icon_button" Width="32" Click="Push">
+            <v:ModifierButton AutomationProperties.Name="{DynamicResource Text.Push}" Classes="icon_button" Width="32" Click="Push">
               <ToolTip.Tip>
                 <StackPanel Orientation="Vertical">
                   <TextBlock Text="{DynamicResource Text.Push}"/>
@@ -144,14 +144,14 @@
                   Classes="icon_button"
                   Width="22" Height="22"
                   Click="OnExpandAllBranchNodes"
-                  ToolTip.Tip="{DynamicResource Text.Repository.UnfoldAll}">
+                  ToolTip.Tip="{DynamicResource Text.Repository.UnfoldAll}" AutomationProperties.Name="{DynamicResource Text.Repository.UnfoldAll}">
             <Path Width="12" Height="12" Data="{StaticResource Icons.UnfoldAll}"/>
           </Button>
           <Button Grid.Column="2"
                   Classes="icon_button"
                   Width="22" Height="22"
                   Click="OnCollapseAllBranchNodes"
-                  ToolTip.Tip="{DynamicResource Text.Repository.FoldAll}">
+                  ToolTip.Tip="{DynamicResource Text.Repository.FoldAll}" AutomationProperties.Name="{DynamicResource Text.Repository.FoldAll}">
             <Path Width="12" Height="12" Data="{StaticResource Icons.FoldAll}"/>
           </Button>
         </Grid>
@@ -192,7 +192,7 @@
                         Width="14"
                         Margin="8,0,0,0"
                         Click="OnOpenSortLocalBranchMenu"
-                        ToolTip.Tip="{DynamicResource Text.Repository.BranchSort}">
+                        ToolTip.Tip="{DynamicResource Text.Repository.BranchSort}" AutomationProperties.Name="{DynamicResource Text.Repository.BranchSort}">
                   <Grid>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByName}" IsVisible="{Binding IsSortingLocalBranchByName, Mode=OneWay}"/>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByTime}" IsVisible="{Binding !IsSortingLocalBranchByName, Mode=OneWay}"/>
@@ -224,7 +224,7 @@
                         Width="14"
                         Margin="8,0,0,0"
                         Click="OnOpenSortRemoteBranchMenu"
-                        ToolTip.Tip="{DynamicResource Text.Repository.BranchSort}">
+                        ToolTip.Tip="{DynamicResource Text.Repository.BranchSort}" AutomationProperties.Name="{DynamicResource Text.Repository.BranchSort}">
                   <Grid>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByName}" IsVisible="{Binding IsSortingRemoteBranchByName, Mode=OneWay}"/>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByTime}" IsVisible="{Binding !IsSortingRemoteBranchByName, Mode=OneWay}"/>
@@ -264,7 +264,7 @@
                         Width="14"
                         Margin="8,0,0,0"
                         Click="OnOpenSortTagMenu"
-                        ToolTip.Tip="{DynamicResource Text.Repository.Tags.Sort}">
+                        ToolTip.Tip="{DynamicResource Text.Repository.Tags.Sort}" AutomationProperties.Name="{DynamicResource Text.Repository.Tags.Sort}">
                   <Grid>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByName}" IsVisible="{Binding IsSortingTagsByName, Mode=OneWay}"/>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OrderByTime}" IsVisible="{Binding !IsSortingTagsByName, Mode=OneWay}"/>
@@ -276,7 +276,7 @@
                       Width="14"
                       Margin="8,0"
                       Command="{Binding CreateNewTag}"
-                      ToolTip.Tip="{DynamicResource Text.Repository.Tags.Add}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.Tags.Add}" AutomationProperties.Name="{DynamicResource Text.Repository.Tags.Add}">
                 <Path Width="12" Height="12" Data="{StaticResource Icons.Tag.Add}"/>
               </Button>
             </Grid>
@@ -313,7 +313,7 @@
                       Margin="8,0"
                       Command="{Binding UpdateSubmodules}"
                       IsVisible="{Binding Submodules, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"
-                      ToolTip.Tip="{DynamicResource Text.Repository.Submodules.Update}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.Submodules.Update}" AutomationProperties.Name="{DynamicResource Text.Repository.Submodules.Update}">
                 <Path Width="12" Height="12" Data="{StaticResource Icons.Loading}"/>
               </Button>
               <Button Grid.Column="4"
@@ -321,7 +321,7 @@
                       Width="14"
                       Margin="0,0,8,0"
                       Command="{Binding AddSubmodule}"
-                      ToolTip.Tip="{DynamicResource Text.Repository.Submodules.Add}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.Submodules.Add}" AutomationProperties.Name="{DynamicResource Text.Repository.Submodules.Add}">
                 <Path Width="12" Height="12" Data="{StaticResource Icons.Submodule.Add}"/>
               </Button>
             </Grid>
@@ -350,7 +350,7 @@
                       Margin="8,0"
                       Click="OnPruneWorktrees"
                       IsVisible="{Binding Worktrees, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"
-                      ToolTip.Tip="{DynamicResource Text.Repository.Worktrees.Prune}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.Worktrees.Prune}" AutomationProperties.Name="{DynamicResource Text.Repository.Worktrees.Prune}">
                 <Path Width="12" Height="12" Data="{StaticResource Icons.Loading}"/>
               </Button>
               <Button Grid.Column="3"
@@ -358,7 +358,7 @@
                       Width="14"
                       Margin="0,0,9,0"
                       Command="{Binding AddWorktree}"
-                      ToolTip.Tip="{DynamicResource Text.Repository.Worktrees.Add}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.Worktrees.Add}" AutomationProperties.Name="{DynamicResource Text.Repository.Worktrees.Add}">
                 <Path Width="11" Height="11" Data="{StaticResource Icons.Worktree.Add}"/>
               </Button>
             </Grid>
@@ -667,17 +667,17 @@
             <StackPanel Orientation="Horizontal" IsVisible="{Binding SelectedViewIndex, Converter={x:Static c:IntConverters.IsZero}}">
               <Button Classes="icon_button" Width="26" Height="26"
                             Click="OnOpenGraphHighlightingMenu"
-                            ToolTip.Tip="{DynamicResource Text.Histories.HighlightsInGraph}">
+                            ToolTip.Tip="{DynamicResource Text.Histories.HighlightsInGraph}" AutomationProperties.Name="{DynamicResource Text.Histories.HighlightsInGraph}">
                 <Path Width="14" Height="14" Data="{StaticResource Icons.LightOn}"/>
               </Button>
               <ToggleButton Classes="icon_button" Width="26" Height="26"
                             IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=DisplayTimeAsPeriodInHistories, Mode=TwoWay}"
-                            ToolTip.Tip="{DynamicResource Text.Repository.UseRelativeTimeInGraph}">
+                            ToolTip.Tip="{DynamicResource Text.Repository.UseRelativeTimeInGraph}" AutomationProperties.Name="{DynamicResource Text.Repository.UseRelativeTimeInGraph}">
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Stopwatch}"/>
               </ToggleButton>
               <Button Classes="icon_button" Width="26" Height="26"
                       Click="OnOpenAdvancedHistoriesOption"
-                      ToolTip.Tip="{DynamicResource Text.Repository.MoreOptions}">
+                      ToolTip.Tip="{DynamicResource Text.Repository.MoreOptions}" AutomationProperties.Name="{DynamicResource Text.Repository.MoreOptions}">
                 <Path Width="14" Height="14" Data="{StaticResource Icons.More}"/>
               </Button>
             </StackPanel>
@@ -686,7 +686,7 @@
             <Button Classes="icon_button" Width="26" Height="26"
                     Command="{Binding DiscardAllChanges}"
                     IsVisible="{Binding SelectedViewIndex, Converter={x:Static c:IntConverters.IsOne}}"
-                    ToolTip.Tip="{DynamicResource Text.Repository.DiscardAll}">
+                    ToolTip.Tip="{DynamicResource Text.Repository.DiscardAll}" AutomationProperties.Name="{DynamicResource Text.Repository.DiscardAll}">
               <Path Width="12" Height="12" Data="{StaticResource Icons.Undo}"/>
             </Button>
 
@@ -694,7 +694,7 @@
             <Button Classes="icon_button" Width="26" Height="26"
                     Command="{Binding ClearStashes}"
                     IsVisible="{Binding SelectedViewIndex, Converter={x:Static c:IntConverters.IsTwo}}"
-                    ToolTip.Tip="{DynamicResource Text.Repository.ClearStashes}">
+                    ToolTip.Tip="{DynamicResource Text.Repository.ClearStashes}" AutomationProperties.Name="{DynamicResource Text.Repository.ClearStashes}">
               <Path Width="12" Height="12" Data="{StaticResource Icons.RemoveAll}"/>
             </Button>
           </StackPanel>
@@ -704,7 +704,7 @@
 
           <!-- リポジトリ設定 -->
           <Button Grid.Column="4" Classes="icon_button" Width="32" Click="OpenConfigure"
-                  ToolTip.Tip="{DynamicResource Text.Repository.Configure}">
+                  ToolTip.Tip="{DynamicResource Text.Repository.Configure}" AutomationProperties.Name="{DynamicResource Text.Repository.Configure}">
             <Path Width="14" Height="14" Data="{StaticResource Icons.Settings}"/>
           </Button>
 
@@ -723,13 +723,13 @@
 
           <!-- グローバル設定（アプリ設定。リポジトリ設定とは別アイコンのスライダーで差別化） -->
           <Button Grid.Column="7" Classes="icon_button" Width="32" Click="OpenPreferences"
-                  ToolTip.Tip="{DynamicResource Text.Preferences}">
+                  ToolTip.Tip="{DynamicResource Text.Preferences}" AutomationProperties.Name="{DynamicResource Text.Preferences}">
             <Path Width="15" Height="15" Data="{StaticResource Icons.Preferences}"/>
           </Button>
 
           <!-- オーバーフローメニュー (···) -->
           <Button Grid.Column="8" Classes="icon_button" Width="32" Margin="0,0,6,0" Click="OpenOverflowMenu"
-                  ToolTip.Tip="{DynamicResource Text.Repository.MoreActions}">
+                  ToolTip.Tip="{DynamicResource Text.Repository.MoreActions}" AutomationProperties.Name="{DynamicResource Text.Repository.MoreActions}">
             <Path Width="16" Height="16" Data="{StaticResource Icons.More}"/>
           </Button>
 
@@ -1039,7 +1039,7 @@
                   Margin="0,0,12,0"
                   Classes="icon_button"
                   Command="{Binding ClearHistoryFilters}"
-                  ToolTip.Tip="{DynamicResource Text.Repository.ClearAllCommitsFilter}">
+                  ToolTip.Tip="{DynamicResource Text.Repository.ClearAllCommitsFilter}" AutomationProperties.Name="{DynamicResource Text.Repository.ClearAllCommitsFilter}">
             <Path Width="14" Height="14" Margin="0,1,0,0" Data="{StaticResource Icons.RemoveAll}"/>
           </Button>
         </Grid>

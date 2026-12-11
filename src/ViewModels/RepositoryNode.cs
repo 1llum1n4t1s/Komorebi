@@ -317,18 +317,78 @@ public class RepositoryNode : ObservableObject
             Status = null;
 
             if (SubNodes.Count > 0)
-            {
-                // 列挙中のコレクション変更を回避するためコピーを作成
-                List<RepositoryNode> nodes = [];
-                nodes.AddRange(SubNodes);
-
-                foreach (var node in nodes)
-                    await node.UpdateStatusAsync(force, token);
-            }
+                await UpdateStatusAsync(SubNodes, force, token);
 
             return;
         }
 
+        await UpdateRepositoryStatusAsync(force);
+    }
+
+    /// <summary>状態確認の同時実行数の上限（git プロセスの過剰起動を避ける）。</summary>
+    private const int MaxParallelStatusChecks = 4;
+
+    /// <summary>
+    /// 複数のノード（グループ配下を含む）の状態を、リポジトリ単位に平坦化して並列に更新する。
+    /// 同時実行は <see cref="MaxParallelStatusChecks"/> 件まで。UI スレッドから呼ぶこと
+    /// （グループの Status 代入と、各リポジトリの Status 代入を UI スレッドで行うため）。
+    /// </summary>
+    internal static async Task UpdateStatusAsync(List<RepositoryNode> roots, bool force, CancellationToken? token)
+    {
+        if (token is { IsCancellationRequested: true })
+            return;
+
+        // 列挙中のコレクション変更を回避するため、先に平坦化したスナップショットを作る
+        List<RepositoryNode> repos = [];
+        CollectStatusTargets(roots, repos);
+        if (repos.Count == 0)
+            return;
+
+        using var gate = new SemaphoreSlim(MaxParallelStatusChecks);
+        var tasks = new List<Task>(repos.Count);
+        foreach (var repo in repos)
+            tasks.Add(UpdateGatedAsync(repo, gate, force, token));
+
+        await Task.WhenAll(tasks);
+    }
+
+    /// <summary>グループノードの Status を空にしつつ、リポジトリノードだけを集める。</summary>
+    private static void CollectStatusTargets(List<RepositoryNode> source, List<RepositoryNode> sink)
+    {
+        foreach (var node in source)
+        {
+            if (node._isRepository)
+            {
+                sink.Add(node);
+                continue;
+            }
+
+            node.Status = null;
+            if (node.SubNodes.Count > 0)
+                CollectStatusTargets(node.SubNodes, sink);
+        }
+    }
+
+    /// <summary>セマフォで同時実行数を絞ってから 1 件分の状態を更新する。継続は呼び出し元（UI）の文脈で動く。</summary>
+    private static async Task UpdateGatedAsync(RepositoryNode node, SemaphoreSlim gate, bool force, CancellationToken? token)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (token is { IsCancellationRequested: true })
+                return;
+
+            await node.UpdateRepositoryStatusAsync(force);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    /// <summary>リポジトリノード 1 件の状態を更新する（クールダウンと無効パスの扱いを含む）。</summary>
+    private async Task UpdateRepositoryStatusAsync(bool force)
+    {
         if (!Directory.Exists(_id))
         {
             _lastUpdateStatus = DateTime.Now;

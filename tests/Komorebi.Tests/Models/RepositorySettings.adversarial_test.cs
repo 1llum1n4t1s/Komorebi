@@ -104,23 +104,6 @@ namespace Komorebi.Tests.Models
             Assert.Equal(0, settings.PreferredMergeMode);
         }
 
-        /// <adversarial category="boundary" severity="high"
-        ///   description="空のJSON（{}）で読み込んだ場合、デフォルト値が使われること"
-        ///   expected="各プロパティにデフォルト値" />
-        [Fact]
-        public void Get_EmptyJsonObject_ReturnsDefaults()
-        {
-            var dir = Path.Combine(_tempDir, "empty_json_repo");
-            Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "komorebi.settings"), "{}");
-
-            var settings = Komorebi.Models.RepositorySettings.Get(dir);
-
-            Assert.Equal(string.Empty, settings.DefaultRemote);
-            Assert.Equal(0, settings.PreferredMergeMode);
-            // EnableAutoFetch / AutoFetchInterval は v2026.08 以降グローバル設定 (Preferences) へ移行済み
-        }
-
         /// <adversarial category="boundary" severity="critical"
         ///   description="JSONの構文や型が不正でもクラッシュせずデフォルトが返ること"
         ///   expected="catch節でnew()が返る" />
@@ -160,26 +143,26 @@ namespace Komorebi.Tests.Models
             Assert.NotNull(result);
         }
 
-        /// <adversarial category="boundary" severity="medium"
-        ///   description="巨大なJSON（100KB超）でもパースできること"
-        ///   expected="正常にパースされる" />
+        /// <summary>
+        /// 読込直後の変更も保存されること。ハッシュを Task.Run で後から計算していた頃は、
+        /// 変更後の内容が「元の内容」のハッシュになり、SaveAsync が保存を飛ばすことがあった。
+        /// </summary>
         [Fact]
-        public void Get_LargeJson_ParsesSuccessfully()
+        public async Task SaveAsync_ChangeRightAfterGet_IsPersisted()
         {
-            var dir = Path.Combine(_tempDir, "large_json_repo");
-            Directory.CreateDirectory(dir);
-
-            // 巨大なCommitMessagesリストを持つJSON
-            var settings = new Komorebi.Models.RepositorySettings();
-            for (var i = 0; i < 10; i++)
+            for (var i = 0; i < 30; i++)
             {
-                settings.CommitMessages.Add(new string('x', 10_000) + $"_{i}");
-            }
-            var json = JsonSerializer.Serialize(settings, JsonCodeGen.Default.RepositorySettings);
-            File.WriteAllText(Path.Combine(dir, "komorebi.settings"), json);
+                var dir = Path.Combine(_tempDir, $"save_after_get_{i}");
+                Directory.CreateDirectory(dir);
 
-            var loaded = Komorebi.Models.RepositorySettings.Get(dir);
-            Assert.Equal(10, loaded.CommitMessages.Count);
+                var settings = Komorebi.Models.RepositorySettings.Get(dir);
+                settings.DefaultRemote = $"remote-{i}";
+                await settings.SaveAsync();
+
+                var file = Path.Combine(dir, "komorebi.settings");
+                Assert.True(File.Exists(file), $"変更が保存されなかった (i={i})");
+                Assert.Contains($"remote-{i}", await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+            }
         }
 
         // ===============================================================

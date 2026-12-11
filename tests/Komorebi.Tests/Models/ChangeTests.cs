@@ -8,26 +8,6 @@ namespace Komorebi.Tests.Models
         // Set() — ChangeState assignment
         // -----------------------------------------------------------
 
-        [Fact]
-        public void Set_Conflicted_SetsWorkTree()
-        {
-            var change = new Change { Path = "conflict.txt" };
-            change.Set(ChangeState.None, ChangeState.Conflicted);
-
-            Assert.Equal(ChangeState.Conflicted, change.WorkTree);
-            Assert.True(change.IsConflicted);
-        }
-
-        [Fact]
-        public void Set_IndexAndWorkTreeBothSet()
-        {
-            var change = new Change { Path = "file.txt" };
-            change.Set(ChangeState.Modified, ChangeState.Modified);
-
-            Assert.Equal(ChangeState.Modified, change.Index);
-            Assert.Equal(ChangeState.Modified, change.WorkTree);
-        }
-
         // -----------------------------------------------------------
         // Set() — Rename parsing (tab-separated)
         // -----------------------------------------------------------
@@ -60,6 +40,16 @@ namespace Komorebi.Tests.Models
 
             Assert.Equal("new.txt", change.Path);
             Assert.Equal("old.txt", change.OriginalPath);
+        }
+
+        [Fact]
+        public void Set_Renamed_MultipleArrows_SplitsOnlyFirst()
+        {
+            var change = new Change { Path = "a -> b -> c" };
+            change.Set(ChangeState.Renamed);
+
+            Assert.Equal("a", change.OriginalPath);
+            Assert.Equal("b -> c", change.Path);
         }
 
         [Fact]

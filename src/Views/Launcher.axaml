@@ -38,7 +38,7 @@
       <Border Grid.Column="0" Width="{Binding #ThisControl.LeftCaptionButtonWidth}" IsVisible="{Binding #ThisControl.HasLeftCaptionButton}"/>
 
       <!-- Pages Switcher Toggle Button（タブ左端に配置） -->
-      <Button Grid.Column="1" Classes="icon_button" VerticalAlignment="Bottom" Margin="16,0,4,1" Click="OnOpenPagesCommandPalette" HotKey="{OnPlatform Ctrl+P, macOS=⌘+P}">
+      <Button AutomationProperties.Name="{DynamicResource Text.Launcher.Pages}" Grid.Column="1" Classes="icon_button" VerticalAlignment="Bottom" Margin="16,0,4,1" Click="OnOpenPagesCommandPalette" HotKey="{OnPlatform Ctrl+P, macOS=⌘+P}">
         <ToolTip.Tip>
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="{DynamicResource Text.Launcher.Pages}"

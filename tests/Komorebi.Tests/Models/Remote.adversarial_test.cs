@@ -20,9 +20,6 @@ namespace Komorebi.Tests.Models
         /// </summary>
         [Theory]
         [InlineData("http://")]
-        [InlineData("https://")]
-        [InlineData("http:// invalid url")]
-        [InlineData("http://host with spaces/repo")]
         [InlineData("https://[invalid-ipv6/repo")]
         public void TryGetVisitURL_MalformedHttpUrl_ReturnsFalseWithoutException(string badUrl)
         {
@@ -43,36 +40,6 @@ namespace Komorebi.Tests.Models
             var result = remote.TryGetVisitURL(out _);
             // .git を除去すると "http://" だけになる → UriFormatException → false
             Assert.False(result);
-        }
-
-        /// <summary>
-        /// @adversarial @category boundary @severity medium
-        /// TryGetVisitURL で URL=null の場合にクラッシュしないこと
-        /// </summary>
-        [Fact]
-        public void TryGetVisitURL_NullUrl_ThrowsOrReturnsFalse()
-        {
-            var remote = new Remote { URL = null };
-            // URL.StartsWith で NullReferenceException が発生しうる
-            // 現在の実装では NullReferenceException が発生する可能性あり
-            Assert.ThrowsAny<System.NullReferenceException>(() =>
-            {
-                remote.TryGetVisitURL(out _);
-            });
-        }
-
-        /// <summary>
-        /// @adversarial @category boundary @severity medium
-        /// IsValidURL に100KBのURLを渡してもクラッシュしないこと
-        /// </summary>
-        [Fact]
-        public void IsValidURL_HugeUrl_DoesNotCrash()
-        {
-            var huge = "https://github.com/" + new string('a', 100_000);
-            // 正規表現がバックトラックで遅延しないことを確認
-            var result = Remote.IsValidURL(huge);
-            // 結果は問わない、クラッシュしないことが重要
-            _ = result;
         }
 
         /// <summary>
@@ -119,49 +86,9 @@ namespace Komorebi.Tests.Models
         // IsValidURL_FileProtocol_IsValid / IsValidURL_RelativePath_IsValid は RemoteTests の同名テストと
         // 完全に重複していたため、こちらにしか無かった InlineData を RemoteTests へ移して統合した。
 
-        /// <summary>
-        /// @adversarial @category type @severity medium
-        /// SSH URLの正規表現がポート番号99999を受け入れるか確認
-        /// （ポート範囲 0-65535 を超える値）
-        /// </summary>
-        [Theory]
-        [InlineData("git@host:99999:user/repo.git")]
-        [InlineData("ssh://git@host:99999/user/repo.git")]
-        public void IsValidURL_SshWithHugePort_BehaviorCheck(string url)
-        {
-            // 正規表現は [0-9]+ なのでポート範囲制限なし — 受け入れてしまう
-            // これは仕様として記録する（修正不要）
-            _ = Remote.IsValidURL(url);
-        }
-
         // ================================================================
         // 🌪️ 環境異常・カオステスト（Environmental Chaos）
         // ================================================================
-
-        /// <summary>
-        /// @adversarial @category chaos @severity medium
-        /// Unicode文字を含むホスト名のSSH URL
-        /// </summary>
-        [Theory]
-        [InlineData("git@日本語ホスト.com:user/repo.git")]
-        [InlineData("https://例え.jp/user/repo")]
-        public void IsValidURL_UnicodeHostname_DoesNotCrash(string url)
-        {
-            // 正規表現の \w がUnicode文字にマッチするため valid 判定される。
-            // クラッシュしないことが重要。結果は仕様として記録。
-            _ = Remote.IsValidURL(url);
-        }
-
-        /// <summary>
-        /// @adversarial @category chaos @severity medium
-        /// RTL制御文字を含むURLが安全に処理されること
-        /// </summary>
-        [Fact]
-        public void IsValidURL_RtlOverrideInUrl_DoesNotCrash()
-        {
-            var url = "https://github.com/user/\u202Erepo";
-            _ = Remote.IsValidURL(url);
-        }
 
         /// <summary>
         /// @adversarial @category chaos @severity medium

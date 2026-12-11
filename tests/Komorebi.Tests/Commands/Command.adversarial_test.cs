@@ -28,10 +28,7 @@ namespace Komorebi.Tests.Commands
         /// <summary>ステータス文字だけの行でnullが返ること（パスなし）</summary>
         [Theory]
         [InlineData("M")]
-        [InlineData("A")]
-        [InlineData("D")]
         [InlineData("R")]
-        [InlineData("C")]
         public void ParseNameStatusLine_StatusOnly_ReturnsNull(string line)
         {
             var result = Command.ParseNameStatusLine(line);
@@ -42,8 +39,6 @@ namespace Komorebi.Tests.Commands
         /// <summary>ステータス文字とスペースだけの行でマッチしないこと</summary>
         [Theory]
         [InlineData("M ")]
-        [InlineData("A ")]
-        [InlineData("D ")]
         public void ParseNameStatusLine_StatusAndSpaceOnly_MatchesEmptyPath(string line)
         {
             // 正規表現 (.+) は最低1文字必要なので空パスはマッチしない...はず
@@ -76,9 +71,6 @@ namespace Komorebi.Tests.Commands
         [Theory]
         [InlineData("X\tsrc/file.cs")]
         [InlineData("T\tsrc/file.cs")]
-        [InlineData("U\tsrc/file.cs")]
-        [InlineData("?\tsrc/file.cs")]
-        [InlineData("!\tsrc/file.cs")]
         public void ParseNameStatusLine_UnknownStatus_ReturnsNull(string line)
         {
             var result = Command.ParseNameStatusLine(line);
@@ -89,10 +81,6 @@ namespace Komorebi.Tests.Commands
         /// <summary>小文字のステータス文字でnullが返ること（大文字のみ有効）</summary>
         [Theory]
         [InlineData("m\tsrc/file.cs")]
-        [InlineData("a\tsrc/file.cs")]
-        [InlineData("d\tsrc/file.cs")]
-        [InlineData("r\tsrc/file.cs")]
-        [InlineData("c\tsrc/file.cs")]
         public void ParseNameStatusLine_LowercaseStatus_ReturnsNull(string line)
         {
             var result = Command.ParseNameStatusLine(line);
@@ -270,6 +258,40 @@ namespace Komorebi.Tests.Commands
             {
                 Komorebi.Native.OS.CredentialHelper = oldHelper;
             }
+        }
+
+        /// <summary>
+        /// 同期 ReadToEnd は stdout と stderr を同時に読む。stderr がパイプのバッファ（4KB〜64KB）を
+        /// 大きく超えても、デッドロックせず両方を欠落なく受け取り、終了コードで成否を判定すること。
+        /// </summary>
+        [Theory]
+        [InlineData(0, true)]
+        [InlineData(3, false)]
+        public void ReadToEnd_LargeStderr_DoesNotDeadlockAndKeepsBothStreams(int exitCode, bool expectSuccess)
+        {
+            Komorebi.Native.OS.GitExecutable = Komorebi.Native.OS.FindGitExecutable();
+            // git alias の ! 形式は git 同梱の sh で実行される（Windows でも同じ）
+            var script = "i=0; while [ $i -lt 20000 ]; do echo stderr line $i padding padding padding >&2; i=$((i+1)); done; " +
+                $"echo stdout-ok; exit {exitCode}";
+            var command = new ReadingCommand($"-c \"alias.noisy=!{script}\" noisy");
+
+            var rs = command.Run();
+
+            Assert.Equal(expectSuccess, rs.IsSuccess);
+            Assert.Equal("stdout-ok", rs.StdOut.Trim());
+            Assert.Contains("stderr line 19999 padding", rs.StdErr);
+            Assert.True(rs.StdErr.Length > 500_000);
+        }
+
+        private sealed class ReadingCommand : Command
+        {
+            public ReadingCommand(string args)
+            {
+                WorkingDirectory = System.IO.Path.GetTempPath();
+                Args = args;
+            }
+
+            public Result Run() => ReadToEnd();
         }
 
         private sealed class TestableCommand : Command

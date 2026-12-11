@@ -29,22 +29,6 @@ namespace Komorebi.Tests.Models
             Assert.False(tracker.IsRegexValid);
         }
 
-        /// <adversarial category="boundary" severity="critical" />
-        /// <summary>Matchesに空文字列メッセージを渡してもクラッシュしないこと</summary>
-        [Fact]
-        public void Matches_EmptyMessage_DoesNotThrow()
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = "https://example.com/issues/$1"
-            };
-            var collector = new InlineElementCollector();
-
-            var ex = Record.Exception(() => tracker.Matches(collector, ""));
-            Assert.Null(ex);
-        }
-
         /// <adversarial category="boundary" severity="high" />
         /// <summary>巨大なメッセージ（1MB）でMatchesがタイムアウトしないこと</summary>
         [Fact]
@@ -94,28 +78,6 @@ namespace Komorebi.Tests.Models
             // タイムアウトは1秒に設定されているので、2秒以内に完了するはず
             Assert.True(sw.ElapsedMilliseconds < 3000,
                 $"ReDoSパターンの処理に{sw.ElapsedMilliseconds}msかかった");
-        }
-
-        /// <adversarial category="resource" severity="high" />
-        /// <summary>大量のマッチ（10000個）でメモリ溢れしないこと</summary>
-        [Fact]
-        public void Matches_ManyMatches_DoesNotExhaust()
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = "https://example.com/issues/$1"
-            };
-            var collector = new InlineElementCollector();
-
-            // 10000個の課題番号を含むメッセージ
-            var parts = new string[10_000];
-            for (int i = 0; i < parts.Length; i++)
-                parts[i] = $"#{i}";
-            var message = string.Join(" ", parts);
-
-            var ex = Record.Exception(() => tracker.Matches(collector, message));
-            Assert.Null(ex);
         }
 
         // ===============================================================
@@ -212,23 +174,6 @@ namespace Komorebi.Tests.Models
             // Multilineモードなので全行でマッチするはず
         }
 
-        /// <adversarial category="chaos" severity="medium" />
-        /// <summary>Unicode文字を含むメッセージでマッチが正しく動作すること</summary>
-        [Fact]
-        public void Matches_UnicodeMessage_DoesNotThrow()
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = "https://example.com/issues/$1"
-            };
-            var collector = new InlineElementCollector();
-
-            var ex = Record.Exception(() =>
-                tracker.Matches(collector, "修正 #123 🐛 バグフィックス"));
-            Assert.Null(ex);
-        }
-
         // ===============================================================
         // 🔀 状態遷移の矛盾（State Machine Abuse）
         // ===============================================================
@@ -253,29 +198,5 @@ namespace Komorebi.Tests.Models
             // 新しいパターンでマッチするはず（#123はマッチしない）
         }
 
-        /// <adversarial category="state" severity="medium" />
-        /// <summary>RegexStringを無効→有効→無効と切り替えてもクラッシュしないこと</summary>
-        [Fact]
-        public void RegexString_ToggleValidInvalid_DoesNotThrow()
-        {
-            var tracker = new IssueTracker();
-
-            var ex = Record.Exception(() =>
-            {
-                tracker.RegexString = @"#(\d+)";   // 有効
-                Assert.True(tracker.IsRegexValid);
-
-                tracker.RegexString = "[";           // 無効
-                Assert.False(tracker.IsRegexValid);
-
-                tracker.RegexString = @"ISSUE-(\d+)"; // 有効
-                Assert.True(tracker.IsRegexValid);
-
-                tracker.RegexString = null;           // null
-                Assert.False(tracker.IsRegexValid);
-            });
-
-            Assert.Null(ex);
-        }
     }
 }

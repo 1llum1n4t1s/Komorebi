@@ -102,24 +102,23 @@ public class RepositorySettings
                 using var stream = File.OpenRead(fullpath);
                 setting = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositorySettings);
             }
-            catch
+            catch (Exception ex)
             {
+                // 壊れた設定は既定値で続行する（保存形式・フォールバックは従来どおり）。原因調査のため警告を残す。
+                Logger.Log($"リポジトリ設定の読み込みに失敗したため既定値を使用: {fullpath} - {ex.Message}", LogLevel.Warning);
                 setting = new();
             }
         }
 
         // JsonSerializer.Deserialize は JSON が "null" や空の場合に例外を投げず null を返す。
-        // その場合は新規インスタンスにフォールバックしないと、後段の Task.Run クロージャーで
-        // setting._orgHash 参照が NullReferenceException を投げ、fire-and-forget なので
-        // スレッドプール上で未観測例外となり CI の IpcChannelTests が検出して失敗する。
+        // その場合は新規インスタンスにフォールバックする。
         setting ??= new();
 
         // Serialize setting again to make sure there are no unnecessary whitespaces.
-        Task.Run(() =>
-        {
-            var formatted = JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings);
-            setting._orgHash = HashContent(formatted);
-        });
+        // 読込時点の内容でハッシュを確定させる。以前は Task.Run で後から計算していたため、
+        // 読込直後に呼び出し側が設定を変更するとその変更がハッシュに含まれ、SaveAsync が保存を飛ばしていた。
+        var formatted = JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings);
+        setting._orgHash = HashContent(formatted);
 
         setting._file = fullpath;
         _cache.Add(fullpath, setting);

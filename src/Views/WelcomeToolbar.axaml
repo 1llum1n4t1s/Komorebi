@@ -8,7 +8,7 @@
              x:DataType="vm:Welcome">
   <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
     <StackPanel Grid.Column="0" Orientation="Horizontal">
-      <Button Classes="icon_button" Width="32" Command="{Binding Clone}">
+      <Button AutomationProperties.Name="{DynamicResource Text.Welcome.Clone}" Classes="icon_button" Width="32" Command="{Binding Clone}">
         <ToolTip.Tip>
           <TextBlock>
             <Run Text="{DynamicResource Text.Welcome.Clone}"/>
@@ -19,7 +19,7 @@
         <Path Width="16" Height="16" Data="{StaticResource Icons.Clone}" Margin="0,4,0,0"/>
       </Button>
 
-      <Button Classes="icon_button" Width="32" Command="{Binding OpenLocalRepository}">
+      <Button AutomationProperties.Name="{DynamicResource Text.Welcome.OpenOrInit}" Classes="icon_button" Width="32" Command="{Binding OpenLocalRepository}">
         <ToolTip.Tip>
           <TextBlock>
             <Run Text="{DynamicResource Text.Welcome.OpenOrInit}"/>
@@ -62,7 +62,7 @@
       <Button Classes="icon_button"
               Width="32"
               Command="{Binding ScanAllRemotesReachabilityNow}"
-              ToolTip.Tip="{DynamicResource Text.Welcome.ScanRemotesReachability}">
+              ToolTip.Tip="{DynamicResource Text.Welcome.ScanRemotesReachability}" AutomationProperties.Name="{DynamicResource Text.Welcome.ScanRemotesReachability}">
         <Path Width="14" Height="14" Data="{StaticResource Icons.CheckCircled}"/>
       </Button>
 

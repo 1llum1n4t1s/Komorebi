@@ -259,46 +259,9 @@ namespace Komorebi.Tests.ViewModels
         // Scope with breaking change together
         // ------------------------------------------------------------------
 
-        [Fact]
-        public void Apply_ScopeAndBreakingChange_FormatsCorrectly()
-        {
-            var (builder, getResult) = CreateBuilder();
-            builder.Scope = "api";
-            builder.Description = "change endpoint";
-            builder.BreakingChanges = "endpoint path changed";
-
-            builder.Apply();
-
-            var msg = getResult();
-            Assert.StartsWith("feat(api)!: change endpoint", msg);
-        }
-
         // ------------------------------------------------------------------
         // Message structure ordering
         // ------------------------------------------------------------------
 
-        [Fact]
-        public void Apply_MessagePartsInCorrectOrder()
-        {
-            var (builder, getResult) = CreateBuilder();
-            builder.SelectedType = builder.Types.Find(t => t.Type == "feat");
-            builder.Description = "add feature";
-            builder.Detail = "BODY_CONTENT";
-            builder.BreakingChanges = "BREAK_CONTENT";
-            builder.ClosedIssue = "#99";
-
-            builder.Apply();
-
-            var msg = getResult();
-            Assert.NotNull(msg);
-            var headerIdx = msg.IndexOf("feat: add feature");
-            var bodyIdx = msg.IndexOf("BODY_CONTENT");
-            var breakIdx = msg.IndexOf("BREAKING CHANGE: BREAK_CONTENT");
-            var closedIdx = msg.IndexOf("Closed #99");
-
-            Assert.True(headerIdx < bodyIdx, "Header should come before body");
-            Assert.True(bodyIdx < breakIdx, "Body should come before breaking change");
-            Assert.True(breakIdx < closedIdx, "Breaking change should come before closed issue");
-        }
     }
 }

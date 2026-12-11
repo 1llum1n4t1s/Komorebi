@@ -293,13 +293,13 @@
         <Button Classes="icon_button" Width="28" Height="28" Background="{DynamicResource Brush.Popup}"
                 Command="{Binding ToggleDetailsPanel}" HotKey="{OnPlatform Ctrl+J, macOS=Meta+J}"
                 IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!UseTwoColumnsLayoutInHistories}"
-                ToolTip.Tip="{DynamicResource Text.CommitDetail.CollapseToBottom}">
+                ToolTip.Tip="{DynamicResource Text.CommitDetail.CollapseToBottom}" AutomationProperties.Name="{DynamicResource Text.CommitDetail.CollapseToBottom}">
           <Path Width="12" Height="12" Data="{StaticResource Icons.Detail}"/>
         </Button>
         <Button Classes="icon_button" Width="28" Height="28" Background="{DynamicResource Brush.Popup}"
                 Click="OnOpenDetailsStandalone" HotKey="{OnPlatform Ctrl+N, macOS=Meta+N}"
                 IsEnabled="{Binding CanOpenDetailsStandalone}"
-                ToolTip.Tip="{DynamicResource Text.HistoriesDetailsStandalone}">
+                ToolTip.Tip="{DynamicResource Text.HistoriesDetailsStandalone}" AutomationProperties.Name="{DynamicResource Text.HistoriesDetailsStandalone}">
           <Path Width="12" Height="12" Data="{StaticResource Icons.Detached}"/>
         </Button>
       </StackPanel>

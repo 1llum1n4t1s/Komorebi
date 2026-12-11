@@ -165,7 +165,7 @@
                                     Background="Transparent"
                                     Click="OnOpenFileWithDefaultEditor"
                                     IsVisible="{Binding CanOpenWithDefaultEditor, Mode=OneWay}"
-                                    ToolTip.Tip="{DynamicResource Text.Open}">
+                                    ToolTip.Tip="{DynamicResource Text.Open}" AutomationProperties.Name="{DynamicResource Text.Open}">
                               <Path Width="12" Height="12" Data="{StaticResource Icons.OpenWith}"/>
                             </Button>
                           </Grid>
@@ -213,7 +213,7 @@
                   <ContentControl Content="{Binding StartPoint}"/>
                 </Border>
 
-                <Button Grid.Column="1" Classes="icon_button" Command="{Binding Swap}" HorizontalAlignment="Center" ToolTip.Tip="{DynamicResource Text.Diff.SwapCommits}">
+                <Button Grid.Column="1" Classes="icon_button" Command="{Binding Swap}" HorizontalAlignment="Center" ToolTip.Tip="{DynamicResource Text.Diff.SwapCommits}" AutomationProperties.Name="{DynamicResource Text.Diff.SwapCommits}">
                   <Path Width="16" Height="16" Data="{DynamicResource Icons.Compare}"/>
                 </Button>
 
@@ -221,7 +221,7 @@
                   <ContentControl Content="{Binding EndPoint}"/>
                 </Border>
 
-                <Button Grid.Column="2" Classes="icon_button" Width="32" Click="OnSaveAsPatch" ToolTip.Tip="{DynamicResource Text.Diff.SaveAsPatch}">
+                <Button Grid.Column="2" Classes="icon_button" Width="32" Click="OnSaveAsPatch" ToolTip.Tip="{DynamicResource Text.Diff.SaveAsPatch}" AutomationProperties.Name="{DynamicResource Text.Diff.SaveAsPatch}">
                   <Path Width="16" Height="16" Data="{DynamicResource Icons.Save}"/>
                 </Button>
               </Grid>

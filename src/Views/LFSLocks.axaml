@@ -71,10 +71,10 @@
               <Border Grid.Column="2" Margin="8,0" ClipToBounds="True">
                 <TextBlock Text="{Binding Owner.Name}" HorizontalAlignment="Left"/>
               </Border>
-              <Button Grid.Column="3" Classes="icon_button" Click="OnUnlockButtonClicked" ToolTip.Tip="{DynamicResource Text.GitLFS.Locks.Unlock}">
+              <Button Grid.Column="3" Classes="icon_button" Click="OnUnlockButtonClicked" ToolTip.Tip="{DynamicResource Text.GitLFS.Locks.Unlock}" AutomationProperties.Name="{DynamicResource Text.GitLFS.Locks.Unlock}">
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Unlock}"/>
               </Button>
-              <Button Grid.Column="4" Classes="icon_button" Click="OnForceUnlockButtonClicked" ToolTip.Tip="{DynamicResource Text.GitLFS.Locks.UnlockForce}">
+              <Button Grid.Column="4" Classes="icon_button" Click="OnForceUnlockButtonClicked" ToolTip.Tip="{DynamicResource Text.GitLFS.Locks.UnlockForce}" AutomationProperties.Name="{DynamicResource Text.GitLFS.Locks.UnlockForce}">
                 <Path Width="14" Height="14" Fill="Red" Data="{StaticResource Icons.Unlock}"/>
               </Button>
             </Grid>

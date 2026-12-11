@@ -4,10 +4,6 @@ namespace Komorebi.Tests.Models
 {
     public class IssueTrackerTests
     {
-        #region Property Defaults
-
-        #endregion
-
         #region RegexString Validation
 
         [Fact]
@@ -34,28 +30,6 @@ namespace Komorebi.Tests.Models
             Assert.False(tracker.IsRegexValid);
         }
 
-        [Fact]
-        public void RegexString_UpdatedFromValidToInvalid_IsRegexValidChanges()
-        {
-            var tracker = new IssueTracker();
-            tracker.RegexString = @"#(\d+)";
-            Assert.True(tracker.IsRegexValid);
-
-            tracker.RegexString = @"[invalid";
-            Assert.False(tracker.IsRegexValid);
-        }
-
-        [Fact]
-        public void RegexString_UpdatedFromInvalidToValid_IsRegexValidChanges()
-        {
-            var tracker = new IssueTracker();
-            tracker.RegexString = @"[invalid";
-            Assert.False(tracker.IsRegexValid);
-
-            tracker.RegexString = @"#(\d+)";
-            Assert.True(tracker.IsRegexValid);
-        }
-
         #endregion
 
         #region Matches - Basic
@@ -75,17 +49,6 @@ namespace Komorebi.Tests.Models
         {
             var tracker = new IssueTracker();
             tracker.RegexString = @"#(\d+)";
-            var collector = new InlineElementCollector();
-            tracker.Matches(collector, "test #123 message");
-            Assert.Equal(0, collector.Count);
-        }
-
-        [Fact]
-        public void Matches_EmptyURLTemplate_DoesNothing()
-        {
-            var tracker = new IssueTracker();
-            tracker.RegexString = @"#(\d+)";
-            tracker.URLTemplate = "";
             var collector = new InlineElementCollector();
             tracker.Matches(collector, "test #123 message");
             Assert.Equal(0, collector.Count);

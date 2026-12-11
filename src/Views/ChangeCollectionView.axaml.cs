@@ -557,22 +557,6 @@ public partial class ChangeCollectionView : UserControl
     }
 
     /// <summary>
-    /// CollectChangesInNodeの処理を行う。
-    /// </summary>
-    private static void CollectChangesInNode(List<Models.Change> outs, ViewModels.ChangeTreeNode node)
-    {
-        if (node.IsFolder)
-        {
-            foreach (var child in node.Children)
-                CollectChangesInNode(outs, child);
-        }
-        else if (!outs.Contains(node.Change))
-        {
-            outs.Add(node.Change);
-        }
-    }
-
-    /// <summary>
     /// UpdateRowTipsの処理を行う。
     /// </summary>
     private void UpdateRowTips(Control control, Models.Change change)

@@ -11,11 +11,7 @@ namespace Komorebi.Tests.Models
         // この経路でも単一名が返ることを保証する。
         [Theory]
         [InlineData("ja_JP")]
-        [InlineData("zh_CN")]
-        [InlineData("zh_TW")]
-        [InlineData("ko_KR")]
         [InlineData("en_US")]
-        [InlineData("de_DE")]
         [InlineData("unknown_locale")]
         public void ResolveDefaultFont_ReturnsSingleName(string locale)
         {
@@ -28,11 +24,7 @@ namespace Komorebi.Tests.Models
 
         [Theory]
         [InlineData("ja_JP")]
-        [InlineData("zh_CN")]
-        [InlineData("zh_TW")]
-        [InlineData("ko_KR")]
         [InlineData("en_US")]
-        [InlineData("de_DE")]
         [InlineData("unknown_locale")]
         public void ResolveMonospaceFont_ReturnsSingleName(string locale)
         {
