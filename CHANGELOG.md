@@ -13,7 +13,7 @@ Komorebi は [SourceGit](https://github.com/sourcegit-scm/sourcegit) のフォ�
 
 ## [Unreleased]
 
-## [1.1.10] - 2026-12-12
+## [1.1.11] - 2026-12-12
 
 ### 追加
 
