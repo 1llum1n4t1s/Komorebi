@@ -13,6 +13,12 @@ Komorebi は [SourceGit](https://github.com/sourcegit-scm/sourcegit) のフォ�
 
 ## [Unreleased]
 
+## [1.1.12] - 2026-12-12
+
+### 変更
+
+- 自動更新の確認ダイアログとログ出力に使うライブラリーを更新しました
+
 ## [1.1.11] - 2026-12-12
 
 ### 追加
