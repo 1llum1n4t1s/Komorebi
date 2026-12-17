@@ -126,9 +126,14 @@ if (-not $SkipUpload) {
 }
 
 New-Item -ItemType Directory -Path $ArtifactsDir -Force | Out-Null
-$toolDir = Join-Path $WorkDir 'tools'
-Invoke-Native 'vpk のローカルインストール' { dotnet tool install vpk --tool-path $toolDir --version $VpkVersion }
-$vpk = Join-Path $toolDir 'vpk.exe'
+$installedVpk = dotnet tool list --global |
+    ForEach-Object { if ($_ -match '^vpk\s+(\S+)') { $Matches[1] } } |
+    Select-Object -First 1
+if ($installedVpk -ne $VpkVersion) {
+    Write-Host "vpk $VpkVersion をインストールします..."
+    dotnet tool uninstall --global vpk 2>$null | Out-Null
+    Invoke-Native 'vpk のインストール' { dotnet tool install --global vpk --version $VpkVersion }
+}
 $sourceSHA = (git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sourceSHA -notmatch '^[a-f0-9]{40}$') { throw 'リリース元 SHA を取得できませんでした' }
 
@@ -151,14 +156,17 @@ foreach ($runtime in $Runtimes) {
     # CI (velopack.yml) の Windows 系 vpk pack 引数 + --signTemplate (Sigilune 署名の追加分)
     # --icon: Setup.exe のアイコン (旧 CI は未指定でアイコン無し Setup.exe になっていた)
     Invoke-Native "vpk pack ($runtime)" {
-        & $vpk pack `
+        vpk pack `
             --packId Komorebi `
             --packVersion $version `
+            --packTitle 'Komorebi' `
+            --packAuthors 'Kagayoi' `
             --mainExe Komorebi.exe `
             --packDir $publishDir `
             --outputDir $ArtifactsDir `
             --runtime $runtime `
             --channel $config.Channel `
+            --shortcuts 'StartMenuRoot,Desktop' `
             --icon (Join-Path $RepoRoot 'src\App.ico') `
             --signTemplate $SignTemplate
     }
