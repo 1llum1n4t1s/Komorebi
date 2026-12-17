@@ -29,9 +29,7 @@ public partial class Alert : ChromelessWindow
     /// <param name="isError">true ならエラー表示（タイトル: ERROR）、false なら情報表示（タイトル: NOTICE）</param>
     public async Task ShowAsync(Window owner, string message, bool isError)
     {
-        var title = isError ? App.Text("Launcher.Error") : App.Text("Launcher.Info");
-        Title = title;
-        TxtTitle.Text = title;
+        Title = isError ? App.Text("Launcher.Error") : App.Text("Launcher.Info");
         Message.Text = message;
         await ShowDialog(owner);
     }

@@ -38,6 +38,7 @@
       <Color x:Key="Color.RemoteReachability.SomeUnreachable">Gold</Color>
       <Color x:Key="Color.RemoteReachability.AllUnreachable">Red</Color>
       <Color x:Key="Color.RemoteReachability.NoRemotes">Gray</Color>
+      <Color x:Key="Color.DialogCloseHovered">#FFC42B1C</Color>
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
@@ -77,6 +78,7 @@
       <Color x:Key="Color.RemoteReachability.SomeUnreachable">Gold</Color>
       <Color x:Key="Color.RemoteReachability.AllUnreachable">Red</Color>
       <Color x:Key="Color.RemoteReachability.NoRemotes">Gray</Color>
+      <Color x:Key="Color.DialogCloseHovered">#FFC42B1C</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
@@ -99,6 +101,7 @@
   <SolidColorBrush x:Key="Brush.FlatButton.Background" Color="{DynamicResource Color.FlatButton.Background}"/>
   <SolidColorBrush x:Key="Brush.FlatButton.BackgroundHovered" Color="{DynamicResource Color.FlatButton.BackgroundHovered}"/>
   <SolidColorBrush x:Key="Brush.FlatButton.FloatingBorder" Color="{DynamicResource Color.FlatButton.FloatingBorder}"/>
+  <SolidColorBrush x:Key="Brush.DialogCloseHovered" Color="{DynamicResource Color.DialogCloseHovered}"/>
   <SolidColorBrush x:Key="Brush.FG1" Color="{DynamicResource Color.FG1}"/>
   <SolidColorBrush x:Key="Brush.FG2" Color="{DynamicResource Color.FG2}"/>
   <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource SystemAccentColor}"/>

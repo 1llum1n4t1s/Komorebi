@@ -64,6 +64,32 @@ internal class Windows : OS.IBackend
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = false)]
     private static extern int SHOpenFolderAndSelectItems(IntPtr pidlFolder, int cild, IntPtr apidl, int dwFlags);
 
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
+
+    /// <summary>
+    /// アクリルを適用済みと報告されても実際には描画されない状態（リモートデスクトップ、透過効果 OFF）かを返す。
+    /// </summary>
+    internal static bool IsAcrylicSuppressed()
+    {
+        const int SM_REMOTESESSION = 0x1000;
+        if (GetSystemMetrics(SM_REMOTESESSION) != 0)
+            return true;
+
+        try
+        {
+            var value = Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "EnableTransparency",
+                1);
+            return value is int enabled && enabled == 0;
+        }
+        catch (Exception ex) when (ex is IOException or System.Security.SecurityException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     /// AvaloniaアプリケーションビルダーにWindows固有の設定を適用する。
     /// Windows 10ではドロップシャドウの問題を修正する。

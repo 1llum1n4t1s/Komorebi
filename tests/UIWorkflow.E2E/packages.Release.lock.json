@@ -358,8 +358,8 @@
       },
       "VelopackUpdateDialog.Avalonia": {
         "type": "Transitive",
-        "resolved": "1.0.26",
-        "contentHash": "Rr2IBC7vakxMAtgVgY+XmmjWCx84GBs1NHOK1C4AWMZeSw6XYL9AXqdNK0kmlScLNnbcnM5/lZf4HPqpBacgCQ==",
+        "resolved": "1.0.28",
+        "contentHash": "Gie/nocqTgbZf+18SPEYQg0NOH8yKsWLyiXk4ozZCGzSvP8fn+Goz5DMUtrfUUk1oRLHyIjvU1rvb++H49lVig==",
         "dependencies": {
           "Avalonia": "12.2.1",
           "CommunityToolkit.Mvvm": "8.4.2",
@@ -399,7 +399,7 @@
           "StbImageSharp": "[2.30.16, )",
           "SuperLightLogger": "[1.0.24, )",
           "Tmds.DBus.Protocol": "[0.95.2, )",
-          "VelopackUpdateDialog.Avalonia": "[1.0.26, )"
+          "VelopackUpdateDialog.Avalonia": "[1.0.28, )"
         }
       }
     }

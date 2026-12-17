@@ -11,41 +11,16 @@
                     CanResize="False"
                     SizeToContent="WidthAndHeight"
                     WindowStartupLocation="CenterOwner">
-  <Grid RowDefinitions="Auto,*">
-    <!-- TitleBar -->
-    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
-      <Border Background="{DynamicResource Brush.TitleBar}"
-              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
-              PointerPressed="BeginMoveWindow"/>
+  <v:DialogChrome>
+    <TextBlock MinWidth="240" FontSize="14" TextWrapping="Wrap" Text="{DynamicResource Text.ConfirmRestart.Message}"/>
 
-      <Path Width="14" Height="14"
-            Margin="10,0,0,0"
-            HorizontalAlignment="Left"
-            Data="{StaticResource Icons.Info}"
-            IsVisible="{OnPlatform True, macOS=False}"/>
-
-      <TextBlock Classes="bold"
-                 Text="{DynamicResource Text.ConfirmRestart.Title}"
-                 HorizontalAlignment="Center" VerticalAlignment="Center"
-                 IsHitTestVisible="False"/>
-
-      <v:CaptionButtons HorizontalAlignment="Right"
-                        IsCloseButtonOnly="True"
-                        IsVisible="{OnPlatform True, macOS=False}"/>
-    </Grid>
-
-    <StackPanel Grid.Row="1" Margin="0,16" Orientation="Vertical">
-      <Border Margin="16,0">
-        <TextBlock Text="{DynamicResource Text.ConfirmRestart.Message}"/>
-      </Border>
-
-      <Button Classes="flat primary"
-              Width="80"
-              Margin="0,16,0,0"
+    <v:DialogChrome.Actions>
+      <Button Classes="flat primary dialogAction"
+              MinWidth="100"
+              HorizontalAlignment="Right"
               Content="{DynamicResource Text.Sure}"
               Click="Restart"
-              HorizontalAlignment="Center"
               HotKey="Enter"/>
-    </StackPanel>
-  </Grid>
+    </v:DialogChrome.Actions>
+  </v:DialogChrome>
 </v:ChromelessWindow>

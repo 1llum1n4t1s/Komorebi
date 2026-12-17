@@ -1,0 +1,87 @@
+<ContentControl xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:v="using:Komorebi.Views"
+                x:Class="Komorebi.Views.DialogChrome"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch">
+  <ContentControl.Styles>
+    <Style Selector="Button.dialogAction">
+      <Setter Property="MinWidth" Value="88"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.dialogClose">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.FG1}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.dialogClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.DialogCloseHovered}"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+  </ContentControl.Styles>
+
+  <ContentControl.Template>
+    <ControlTemplate TargetType="v:DialogChrome">
+      <Panel>
+        <ExperimentalAcrylicBorder x:Name="PART_Acrylic" IsHitTestVisible="False" IsVisible="False">
+          <ExperimentalAcrylicBorder.Material>
+            <ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="{DynamicResource Color.Window}"/>
+          </ExperimentalAcrylicBorder.Material>
+        </ExperimentalAcrylicBorder>
+
+        <!-- アクリルの直上の膜。アクリルが効かない環境では不透明の地色になる -->
+        <Border x:Name="PART_Scrim" Background="{DynamicResource Brush.Window}" IsHitTestVisible="False"/>
+
+        <Grid RowDefinitions="Auto,*">
+          <Grid x:Name="PART_TitleBar" Grid.Row="0" Height="32" ColumnDefinitions="*,Auto" Background="Transparent">
+            <TextBlock x:Name="PART_Caption"
+                       Grid.Column="0"
+                       Margin="16,0,10,0"
+                       FontSize="12.5"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       IsHitTestVisible="False"/>
+            <Button x:Name="PART_CloseButton"
+                    Grid.Column="1"
+                    Classes="dialogClose"
+                    AutomationProperties.Name="{DynamicResource Text.Close}">
+              <PathIcon Width="10" Height="10" Data="M0,0 L1,0 L10,9 L10,10 L9,10 L0,1 Z M9,0 L10,0 L10,1 L1,10 L0,10 L0,9 Z"/>
+            </Button>
+          </Grid>
+
+          <Border x:Name="PART_Surface"
+                  Grid.Row="1"
+                  Margin="6,0,6,6"
+                  CornerRadius="14"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource Brush.Border2}"
+                  Background="{DynamicResource Brush.Popup}">
+            <Grid RowDefinitions="*,Auto">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Grid.Row="0"
+                                Margin="24,22,24,20"
+                                Content="{TemplateBinding Content}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+              <Border x:Name="PART_ActionArea" Grid.Row="1" Padding="24,14">
+                <ContentPresenter Content="{TemplateBinding Actions}" HorizontalContentAlignment="Stretch"/>
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+      </Panel>
+    </ControlTemplate>
+  </ContentControl.Template>
+</ContentControl>
