@@ -61,7 +61,9 @@ public partial class App : Application
 
             // Velopackの自動更新フックを最初に実行する（更新適用後の再起動処理等）
             Models.StartupDiagnostics.MarkStage(Models.StartupStage.VelopackHook);
-            VelopackApp.Build().Run();
+            // Komorebi.exe は git から askpass・エディターとして起動され、その前にここを通る。
+            // 自動適用を切り、git の補助プロセスから更新が始まって本体と git 操作が終了されるのを防ぐ。
+            VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
             // アプリケーションデータディレクトリ（設定・ログ保存先）を初期化する
             Models.StartupDiagnostics.MarkStage(Models.StartupStage.DataDir);

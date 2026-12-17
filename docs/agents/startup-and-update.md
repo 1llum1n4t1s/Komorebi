@@ -9,7 +9,7 @@
 - ロック未取得を正常な二重起動と断定しない。転送成功だけを exit 0 とし、転送不能・IPC 初期化失敗の診断と exit 1 を維持する。
 
 ### Auto-Update (Velopack)
-- Entry point: `Main()` (`App.axaml.cs`) では起動診断の開始・ステージ記録に続けて `VelopackApp.Build().Run()` を呼び、DataDir・Logger・Avalonia の初期化より前に更新フックを処理する。
+- Entry point: `Main()` (`App.axaml.cs`) では起動診断の開始・ステージ記録に続けて `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` を呼び、DataDir・Logger・Avalonia の初期化より前に更新フックを処理する。自動適用は切る: Komorebi.exe は git から askpass・コアエディター・rebase 用エディターとして起動され、残った版があるとその補助プロセスから適用が始まり、本体ウィンドウと git 操作が強制終了される恐れがあるため。キャッシュ済みの版は自動では適用しない。次の更新確認（起動時の自動確認または手動確認）でダイアログが出て、利用者が更新を選ぶと、ダウンロード済みの nupkg を再利用して適用される。
 - `App.Check4Update()` uses `UpdateManager` + `SimpleWebSource` pointed at `Preferences.UpdateBaseUrl` (= `https://komorebi.kagayoi.com`, Cloudflare R2 カスタムドメイン) as the **primary** update feed
 - 配信元 URL は `Preferences.CanonicalUpdateBaseUrl` 定数で 1 箇所管理する。`UpdateBaseUrl` プロパティは `[JsonIgnore]` 付きの薄いラッパーで、外部 JSON からの上書きを不可にする
 - 通常リリースは **R2 単独配信**（GitHub Releases は作らない）。**どちらも版タグ `v<x.y.z>` の push で起動する `.github/workflows/release.yml` が配信し、osx-arm64 / linux-x64 / linux-arm64 + standalone パッケージは `r2-upload` ジョブ、win-x64 / win-arm64 はその後の `windows-release` ジョブ (`scripts/release-local.ps1` + Sigilune 署名)** の役割分担（詳細は後述「CI/CD」）
