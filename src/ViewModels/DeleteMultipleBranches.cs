@@ -1,5 +1,6 @@
 // nullable 移行未実施。1 ファイルずつ null 注釈を入れてこの 2 行を削除していく。
 #nullable disable warnings
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -61,9 +62,18 @@ public class DeleteMultipleBranches : Popup
                 // リモート側の削除（ls-remote による存在確認と push --delete）は 1 件ずつ順に行う。
                 // 並列にすると、認証が必要なリモートで資格情報・SSH パスフレーズの入力プロンプトが同時に
                 // 複数表示され、さらにコマンドログに複数の push 出力が混在して読めなくなるため。
+                // 存在確認だけはリモートごとに 1 回の ls-remote --heads にまとめ（初回の対象で取得）、
+                // refs/heads/<name> の完全一致で判定する。取得に失敗したときは従来どおり「存在しない」扱い。
+                Dictionary<string, HashSet<string>> remoteHeads = new(StringComparer.Ordinal);
                 foreach (var target in Targets)
                 {
-                    var exists = await new Commands.Remote(_repo.FullPath).HasBranchAsync(target.Remote, target.Name);
+                    if (!remoteHeads.TryGetValue(target.Remote, out var heads))
+                    {
+                        heads = await new Commands.Remote(_repo.FullPath).GetRemoteHeadsAsync(target.Remote);
+                        remoteHeads[target.Remote] = heads;
+                    }
+
+                    var exists = heads.Contains(Commands.Remote.ToHeadRef(target.Name));
                     if (exists)
                         await new Commands.Push(_repo.FullPath, target.Remote, $"refs/heads/{target.Name}", true)
                             .Use(log)

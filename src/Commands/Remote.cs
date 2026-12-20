@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -174,20 +176,73 @@ public class Remote : Command
 
     /// <summary>
     /// リモートに指定ブランチが存在するかを確認する。
-    /// git ls-remote を実行して結果を確認する。
+    /// git ls-remote --heads を実行し、出力の ref が refs/heads/&lt;branch&gt; と完全一致するかで判定する。
     /// </summary>
     /// <param name="remote">確認するリモート名。</param>
     /// <param name="branch">確認するブランチ名。</param>
-    /// <returns>リモートにブランチが存在すればtrue。</returns>
+    /// <returns>リモートにブランチが存在すればtrue。ls-remote が失敗した場合はfalse。</returns>
     public async Task<bool> HasBranchAsync(string remote, string branch)
     {
         // リモートに紐づくSSH秘密鍵パスをgit configから取得し、なければグローバル設定にフォールバック
         await ResolveSSHKeyAsync(remote);
 
-        // git ls-remote: リモートの参照一覧を取得して指定ブランチの存在を確認する
-        Args = $"ls-remote {remote.Quoted()} {branch.Quoted()}";
+        // git ls-remote --heads: ブランチだけを対象にする。パターンは ref 末尾へパス要素単位で一致するため、
+        // タグ foo や x/foo が混ざり得る。最終判定は出力の完全一致で行う（ParseRemoteHeads）。
+        var fullRef = HeadRefPrefix + branch;
+        Args = $"ls-remote --heads {remote.Quoted()} {fullRef.Quoted()}";
 
         var rs = await ReadToEndAsync();
-        return rs.IsSuccess && rs.StdOut.Trim().Length > 0;
+        return rs.IsSuccess && ParseRemoteHeads(rs.StdOut).Contains(fullRef);
     }
+
+    /// <summary>
+    /// リモートの全ブランチ（refs/heads/*）の完全な ref 名を取得する。
+    /// 複数ブランチの存在確認を、リモートごとに 1 回の ls-remote へまとめるために使う。
+    /// </summary>
+    /// <param name="remote">確認するリモート名。</param>
+    /// <returns>refs/heads/&lt;name&gt; の集合。ls-remote が失敗した場合は空集合（<see cref="HasBranchAsync"/> と同じく「存在しない」扱い）。</returns>
+    public async Task<HashSet<string>> GetRemoteHeadsAsync(string remote)
+    {
+        await ResolveSSHKeyAsync(remote);
+
+        Args = $"ls-remote --heads {remote.Quoted()}";
+
+        var rs = await ReadToEndAsync();
+        return rs.IsSuccess ? ParseRemoteHeads(rs.StdOut) : new HashSet<string>(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// ブランチ名から refs/heads/ 付きの完全な ref 名を作る。
+    /// </summary>
+    internal static string ToHeadRef(string branch) => HeadRefPrefix + branch;
+
+    /// <summary>
+    /// git ls-remote の出力（<c>&lt;sha&gt;\t&lt;ref&gt;</c> の行）から refs/heads/ で始まる ref 名の集合を取り出す。
+    /// 比較は完全一致（Ordinal）。タグ（refs/tags/）や他の ref は含めない。
+    /// </summary>
+    /// <param name="output">ls-remote の標準出力。</param>
+    /// <returns>refs/heads/&lt;name&gt; の集合。</returns>
+    internal static HashSet<string> ParseRemoteHeads(string output)
+    {
+        var heads = new HashSet<string>(StringComparer.Ordinal);
+        if (string.IsNullOrEmpty(output))
+            return heads;
+
+        foreach (var line in output.Split('\n'))
+        {
+            // 第 2 列（ref 名）。ref 名に空白は含まれないので、最初の空白類より後ろを使う。
+            var trimmed = line.Trim();
+            var sep = trimmed.IndexOfAny(['\t', ' ']);
+            if (sep < 0)
+                continue;
+
+            var refName = trimmed[(sep + 1)..].Trim();
+            if (refName.StartsWith(HeadRefPrefix, StringComparison.Ordinal))
+                heads.Add(refName);
+        }
+
+        return heads;
+    }
+
+    private const string HeadRefPrefix = "refs/heads/";
 }
