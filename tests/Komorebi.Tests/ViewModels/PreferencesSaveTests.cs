@@ -14,6 +14,11 @@ namespace Komorebi.Tests.ViewModels
         public PreferencesSaveTests()
         {
             Directory.CreateDirectory(_dir);
+
+            // Preferences は Native.OS の設定（シェル・Git のパスなど）をそのままシリアライズする。シングルトンの
+            // 初回初期化（DiffLoadingTests など他テストが Instance を触ったとき）がそれらを書き換えるため、
+            // 並行実行中に保存内容が変わり「同一内容スキップ」の検証が揺れていた。先に初期化を完了させておく。
+            _ = Preferences.Instance;
         }
 
         public void Dispose()

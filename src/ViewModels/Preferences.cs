@@ -812,9 +812,10 @@ public class Preferences : ObservableObject
                 {
                     File.Copy(file, bak, overwrite: true);
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // バックアップ失敗は致命的でないため握り潰す（保存自体は続行）
+                    // バックアップ失敗は致命的でないため保存は続行する（失敗だけ記録して後から追えるようにする）
+                    Models.Logger.Log($"設定のバックアップ (.bak) 作成に失敗、保存は続行: {ex.Message}", Models.LogLevel.Warning);
                 }
             }
 
@@ -1041,19 +1042,23 @@ public class Preferences : ObservableObject
     }
 
     /// <summary>システムのカルチャ情報からデフォルトロケールを自動検出する。</summary>
-    private static string DetectDefaultLocale()
+    private static string DetectDefaultLocale() => DetectLocale(System.Globalization.CultureInfo.CurrentUICulture);
+
+    /// <summary>
+    /// カルチャから、<see cref="Models.Locale.Supported"/> のキーに対応するロケールを決める。
+    /// 候補は Supported から作るため、言語を追加しても固定リストとずれて自動検出から漏れることがない。
+    /// カルチャ名（"ja-JP"）はハイフンをアンダースコアにして「ja_JP」の形でキーと照合する。
+    /// 完全一致が無ければ、言語（"pt"・"fil" など）が同じ最初のキーを使う。中国語は繁体字圏だけ zh_TW、それ以外は zh_CN。
+    /// どれにも当たらなければ en_US。
+    /// </summary>
+    internal static string DetectLocale(System.Globalization.CultureInfo culture)
     {
-        var supported = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "de_DE", "en_US", "es_ES", "fil_PH", "fr_FR", "id_ID", "it_IT", "ja_JP",
-            "ko_KR", "pt_BR", "ru_RU", "ta_IN", "uk_UA", "zh_CN", "zh_TW",
-        };
-
-        var culture = System.Globalization.CultureInfo.CurrentUICulture;
-
         var exact = culture.Name.Replace('-', '_');
-        if (supported.Contains(exact))
-            return exact;
+        foreach (var locale in Models.Locale.Supported)
+        {
+            if (string.Equals(locale.Key, exact, StringComparison.Ordinal))
+                return locale.Key;
+        }
 
         var lang = culture.TwoLetterISOLanguageName;
 
@@ -1065,10 +1070,12 @@ public class Preferences : ObservableObject
             return "zh_CN";
         }
 
-        foreach (var locale in supported)
+        foreach (var locale in Models.Locale.Supported)
         {
-            if (locale.StartsWith(lang + "_", StringComparison.Ordinal))
-                return locale;
+            // "ca_ES" のような「言語_地域」に加え、"sa"・"la" のように地域を持たないキーも言語だけで照合する
+            if (string.Equals(locale.Key, lang, StringComparison.Ordinal) ||
+                locale.Key.StartsWith(lang + "_", StringComparison.Ordinal))
+                return locale.Key;
         }
 
         return "en_US";
