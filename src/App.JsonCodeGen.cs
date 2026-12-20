@@ -2,7 +2,6 @@
 #nullable disable warnings
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,36 +9,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace Komorebi;
-
-/// <summary>
-/// <see cref="DateTime"/>のJSON変換コンバーター。
-/// ISO 8601形式（yyyy-MM-ddTHH:mm:ssZ）でUTC保存し、読み込み時はローカル時刻に変換する。
-/// </summary>
-public class DateTimeConverter : JsonConverter<DateTime>
-{
-    /// <summary>
-    /// JSONからDateTimeを読み取る。UTC文字列をパースしてローカル時刻として返す。
-    /// </summary>
-    public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        // UTC形式の文字列をパースし、AssumeUniversalでUTCとして解釈後、ローカル時刻に変換
-        return DateTime.ParseExact(reader.GetString(), FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToLocalTime();
-    }
-
-    /// <summary>
-    /// DateTimeをJSONに書き込む。ローカル時刻をUTCに変換してISO 8601形式で出力する。
-    /// </summary>
-    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
-    {
-        // 保存時はUTCに統一し、タイムゾーン差異による不整合を防ぐ
-        writer.WriteStringValue(value.ToUniversalTime().ToString(FORMAT));
-    }
-
-    /// <summary>
-    /// 日時のシリアライズフォーマット（ISO 8601 UTC）。
-    /// </summary>
-    private const string FORMAT = "yyyy-MM-ddTHH:mm:ssZ";
-}
 
 /// <summary>
 /// Avalonia <see cref="Color"/>のJSON変換コンバーター。
@@ -99,7 +68,6 @@ public class GridLengthConverter : JsonConverter<GridLength>
     IgnoreReadOnlyFields = true,
     IgnoreReadOnlyProperties = true,
     Converters = [
-        typeof(DateTimeConverter),
         typeof(ColorConverter),
         typeof(GridLengthConverter),
     ]

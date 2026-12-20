@@ -23,7 +23,7 @@ public class Commit : Command
     public Commit(string repo, string message, bool signOff, bool noVerify, bool amend, bool resetAuthor, bool allowEmpty = false)
     {
         // コミットメッセージを一時ファイルに書き込むためのパスを取得する
-        _tmpFile = Path.GetTempFileName();
+        _tmpFile = new TempFileScope();
         _message = message;
 
         WorkingDirectory = repo;
@@ -37,7 +37,7 @@ public class Commit : Command
 
         // --file: コミットメッセージを一時ファイルから読み込む
         builder.Append("--file=");
-        builder.Append(_tmpFile.Quoted());
+        builder.Append(_tmpFile.Path.Quoted());
         builder.Append(' ');
 
         // --signoff: Signed-off-byヘッダーをメッセージに追加する
@@ -74,7 +74,7 @@ public class Commit : Command
         try
         {
             // コミットメッセージを一時ファイルに書き込む
-            await File.WriteAllTextAsync(_tmpFile, _message).ConfigureAwait(false);
+            await File.WriteAllTextAsync(_tmpFile.Path, _message).ConfigureAwait(false);
 
             // git commitを非同期で実行する
             return await ExecAsync().ConfigureAwait(false);
@@ -85,22 +85,15 @@ public class Commit : Command
         }
         finally
         {
-            // 例外発生時も一時ファイルを確実に削除する（旧: catchブロックで削除されずリーク）
-            try
-            {
-                File.Delete(_tmpFile);
-            }
-            catch
-            {
-                /* 削除失敗は無視 */
-            }
+            // 例外発生時も一時ファイルを確実に削除する（削除失敗は TempFileScope が無視する）
+            _tmpFile.Dispose();
         }
     }
 
     /// <summary>
-    /// コミットメッセージを格納する一時ファイルのパス。
+    /// コミットメッセージを格納する一時ファイル。
     /// </summary>
-    private readonly string _tmpFile;
+    private readonly TempFileScope _tmpFile;
 
     /// <summary>
     /// コミットメッセージの内容。

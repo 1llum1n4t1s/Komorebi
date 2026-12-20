@@ -136,13 +136,6 @@ public static class StringConverters
         });
 
     /// <summary>
-    /// 文字列にスペースが含まれているかを判定するコンバータ。
-    /// スペースを含む場合はtrue、それ以外はfalseを返す。
-    /// </summary>
-    public static readonly FuncValueConverter<string, bool> ContainsSpaces =
-        new FuncValueConverter<string, bool>(v => v is not null && v.Contains(' '));
-
-    /// <summary>
     /// 文字列がnullでなく空白のみでもないかを判定するコンバータ。
     /// 有効な文字が含まれている場合はtrueを返す。
     /// </summary>
