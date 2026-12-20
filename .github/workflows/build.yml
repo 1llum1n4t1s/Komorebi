@@ -129,6 +129,10 @@ jobs:
           sudo apt-get install -y llvm gcc-aarch64-linux-gnu
       - name: Publish
         run: dotnet publish src/Komorebi.csproj -c Release -o publish -r ${{ matrix.runtime }} -p:RestoreLockedMode=true
+      - name: Remove debug symbols
+        # PDB は package 側で必ず削除する不要物で、Native AOT では 1 ランタイムあたり約 200〜390 MB になるため R2 へ送らない。
+        shell: pwsh
+        run: Get-ChildItem -LiteralPath publish -Recurse -Filter '*.pdb' -File -Force | Remove-Item -Force
       - name: Rename executable file
         if: startsWith(matrix.runtime, 'linux-')
         run: mv publish/Komorebi publish/komorebi
