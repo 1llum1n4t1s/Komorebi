@@ -26,7 +26,7 @@ dotnet build -p:DisableUpdateDetection=true
 
 `Directory.Build.props` は厳格な build 時検査を強制する:
 - `EnforceCodeStyleInBuild=true` — IDE 診断を build error にする。未使用 `using` は抑制せず修正する。
-- `GenerateDocumentationFile=true` — required for `IDE0005` to detect unused usings; produces an XML doc next to the assembly.
+- `GenerateDocumentationFile=true` — required for `IDE0005` to detect unused usings; produces an XML doc next to the assembly. `src/Komorebi.csproj` sets `PublishDocumentationFile=false` so this file (unused at runtime, about 1.8 MB) stays out of the publish output.
 - `NoWarn=CS1591` — silences "missing XML doc comment" warnings so IDE-style analysis stays the only signal.
 - `<Version>` here is the source of truth for both packaging and Velopack.
 - `RestorePackagesWithLockFile=true` — app/test projects keep separate `packages.lock.json` files. After changing a `PackageReference`, run `dotnet restore --force-evaluate`, review all affected lockfiles, then verify with `dotnet restore --locked-mode`. E2E projects outside the solution require the same restore checks with their explicit project paths.

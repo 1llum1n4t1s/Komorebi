@@ -13,7 +13,7 @@ Launcher は `LauncherPage` のタブと `ActivePage` を管理する。Reposito
 1. View の操作を ViewModel が受け取り、Git コマンドを構築して実行する。Popup は入力検証と進捗ログを担当し、中断可能な処理では操作スコープのトークンをコマンドに渡す。
 2. Git の出力を Models に変換し、Repository が履歴・ブランチ・作業コピー等を更新する。ファイル監視も更新を起動する。非同期更新ではキャンセルを確認し、UI スレッドに結果を反映することで古い取得結果や Close 後の反映を防ぐ。
 3. Repository は Histories・WorkingCopy・StashesPage の VM を保持する。Launcher と Repository の `ContentControl + DataTemplate` が選択中の VM を表示する。詳細・比較の独立ウィンドウは対応する VM を表示する。
-4. 全体設定は `Preferences` が DataDir の `preference.json` に保存する。API キーの保存契約は [credential-storage.md](credential-storage.md) に記載する。Git 固有の設定は Git config とコマンド層を通じて扱い、UI 状態とは分離する。
+4. 全体設定は `Preferences` が DataDir の `preference.json` に保存する。API キーの保存契約は [credential-storage.md](credential-storage.md) に記載する。Git 固有の設定は Git config とコマンド層を通じて扱い、UI 状態とは分離する。リポジトリ単位の設定は Git 共通ディレクトリの `komorebi.settings` に置き、worktree とメインリポジトリの各タブが同じ `RepositorySettings` インスタンスを共有する。`Get` と `Evict` は参照を数える対で、最後のタブが閉じるまでキャッシュを残す。先に外すと別インスタンスが並び、古い内容で他方の変更を上書きするためである。
 5. AI 生成では変更一覧と現在ブランチ等をプロンプトへ組み込み、`ChatTools` 経由で差分を取得して設定先サービスへ送る。`Agent` はプロバイダー別 Strategy に委譲し、結果をコミットメッセージ欄へ返す。
 
 ## 差分読込と画像の寿命
