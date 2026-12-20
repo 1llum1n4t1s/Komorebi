@@ -31,6 +31,10 @@ namespace Komorebi.Tests.Models
         [InlineData("git@github.com:user/repo.git", true)]
         [InlineData("ssh://git@github.com/user/repo.git", true)]
         [InlineData("git://github.com/user/repo", true)]
+        [InlineData("file:///home/user/repo", true)]
+        [InlineData("file:///C:/Users/user/repo", true)]
+        [InlineData("./repo", true)]
+        [InlineData("../repo", true)]
         [InlineData("", false)]
         [InlineData("   ", false)]
         public void IsValidURL_ValidatesCorrectly(string url, bool expected)

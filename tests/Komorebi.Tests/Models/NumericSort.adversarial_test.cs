@@ -39,12 +39,11 @@ namespace Komorebi.Tests.Models
         [Fact]
         public void Compare_ArabicIndicDigits_NotTreatedAsNumbers()
         {
-            // ٠١٢ (ARABIC-INDIC DIGIT ZERO/ONE/TWO) はASCII数字ではない
-            // → テキストとして比較されるべき
-            var result1 = NumericSort.Compare("file\u0660", "file0");
-            // Unicode数字が数字として扱われていないなら、文字コード順で比較される
-            // \u0660 > '0' (0x30) なので正の値
-            Assert.True(result1 > 0);
+            // \u0662 (ARABIC-INDIC DIGIT TWO) はASCII数字ではない → "file\u0662" 全体が1つの非数字チャンクになり、
+            // 非数字チャンク "file" より長いので正の値。
+            // char.IsDigit に退行すると \u0662 が数字チャンク（桁数1）、"10" が桁数2として扱われ、負の値になる。
+            var result = NumericSort.Compare("file\u0662", "file10");
+            Assert.True(result > 0);
         }
 
         // ================================================================

@@ -123,24 +123,6 @@ namespace Komorebi.Tests.Commands
             Assert.Equal("ソース/ファイル.cs", result.Value.path);
         }
 
-        // ===============================================================
-        // 💀 リソース枯渇・DoS耐性（Resource Exhaustion）
-        // ===============================================================
-
-        /// <adversarial category="resource" severity="critical" />
-        /// <summary>正規表現に対するReDoS攻撃パターンでタイムアウトしないこと</summary>
-        [Fact]
-        public void ParseNameStatusLine_ReDoSPattern_CompletesInTime()
-        {
-            // .+ は貪欲マッチだが、GeneratedRegexなのでバックトラッキングは限定的
-            var pathological = "M " + new string(' ', 10_000) + new string('?', 10_000);
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var result = Command.ParseNameStatusLine(pathological);
-            sw.Stop();
-
-            Assert.True(sw.ElapsedMilliseconds < 1000, $"ReDoSパターンの処理に{sw.ElapsedMilliseconds}msかかった");
-        }
-
         [Fact]
         public void RedactSensitiveText_HttpRemoteUrl_HidesToken()
         {

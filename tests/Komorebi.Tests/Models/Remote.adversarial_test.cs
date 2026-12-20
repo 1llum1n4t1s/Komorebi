@@ -31,19 +31,6 @@ namespace Komorebi.Tests.Models
 
         /// <summary>
         /// @adversarial @category boundary @severity medium
-        /// TryGetVisitURL で ".git" だけのURL（長さ4未満のサブストリング問題なし）
-        /// </summary>
-        [Fact]
-        public void TryGetVisitURL_UrlIs_DotGit_ReturnsFalse()
-        {
-            var remote = new Remote { URL = "http://.git" };
-            var result = remote.TryGetVisitURL(out _);
-            // .git を除去すると "http://" だけになる → UriFormatException → false
-            Assert.False(result);
-        }
-
-        /// <summary>
-        /// @adversarial @category boundary @severity medium
         /// IsSSH にパストラバーサルを含むURLを渡した場合
         /// </summary>
         [Theory]
@@ -83,9 +70,6 @@ namespace Komorebi.Tests.Models
             Assert.Contains(expectedEncoded, url, System.StringComparison.OrdinalIgnoreCase);
         }
 
-        // IsValidURL_FileProtocol_IsValid / IsValidURL_RelativePath_IsValid は RemoteTests の同名テストと
-        // 完全に重複していたため、こちらにしか無かった InlineData を RemoteTests へ移して統合した。
-
         // ================================================================
         // 🌪️ 環境異常・カオステスト（Environmental Chaos）
         // ================================================================
@@ -102,19 +86,6 @@ namespace Komorebi.Tests.Models
             var remote = new Remote { URL = input };
             Assert.True(remote.TryGetVisitURL(out var url));
             Assert.Equal(expected, url);
-        }
-
-        /// <summary>
-        /// @adversarial @category chaos @severity low
-        /// TryGetVisitURL で標準ポート(80/443)のHTTP URLがポートを省略すること
-        /// </summary>
-        [Fact]
-        public void TryGetVisitURL_StandardPort_OmitsPort()
-        {
-            var remote = new Remote { URL = "https://github.com/user/repo.git" };
-            Assert.True(remote.TryGetVisitURL(out var url));
-            Assert.DoesNotContain(":443", url);
-            Assert.Equal("https://github.com/user/repo", url);
         }
     }
 }

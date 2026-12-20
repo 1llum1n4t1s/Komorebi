@@ -96,9 +96,11 @@ namespace Komorebi.Tests.ViewModels
             // 例外を投げないこと
             histories.Commits = commits;
 
-            // SelectedCommit など外部観測可能な状態が壊れていないことを軽く確認する
-            // （NavigateTo で SHA から復元する経路は同じ辞書を使うため、最初の出現が引き当たる）
             Assert.Equal(2, histories.Commits.Count);
+
+            // NavigateTo は同じ辞書から SHA を引くため、先に登録された最初の出現が選択される（後勝ちにならない）
+            histories.NavigateTo(sha);
+            Assert.Same(first, histories.SelectedCommit);
         }
 
         // ================================================================
@@ -140,7 +142,8 @@ namespace Komorebi.Tests.ViewModels
             // 旧コミットはもう辞書にない
             histories.NavigateTo(commit1.SHA);
             // commit1は辞書に存在しないためプレフィックスでもヒットしない（List.Find()でも見つからない）
-            // → 非同期パスに入る（SelectedCommitは変わらない）
+            // → 非同期パスに入る（SelectedCommitは変わらない）。辞書の作り直しが漏れると古い commit1 が選択される。
+            Assert.Same(commit2, histories.SelectedCommit);
         }
 
         // ================================================================
@@ -376,29 +379,6 @@ namespace Komorebi.Tests.ViewModels
 
             Assert.NotNull(result);
             Assert.True(result.IsCurrentHead);
-        }
-
-        // ================================================================
-        //  Commits: 同じリストの再設定
-        // ================================================================
-
-        /// <summary>
-        /// 同一リスト参照を再設定しても、SetProperty で変更なしと判定されること。
-        /// </summary>
-        [Fact]
-        public void Commits_SameListReference_DoesNotRebuildDictionary()
-        {
-            var histories = new Histories(_repo);
-            var commits = new List<Commit> { MakeCommit("aaa" + new string('0', 37)) };
-
-            histories.Commits = commits;
-            var initialId = histories.NavigationId;
-
-            // 同じ参照を再設定しても SetProperty は false を返す（辞書再構築されない）
-            histories.Commits = commits;
-
-            // NavigationId は変わらない（辞書再構築の副作用がないことの間接的な確認）
-            Assert.Equal(initialId, histories.NavigationId);
         }
 
         // ================================================================

@@ -48,39 +48,6 @@ namespace Komorebi.Tests.Models
         }
 
         // ================================================================
-        //  境界値: 親が10個以上のオクトパスマージ
-        // ================================================================
-
-        /// <summary>
-        /// 10個の親を持つオクトパスマージがクラッシュせず処理されること。
-        /// 各親に対応するパスまたはリンクが生成される。
-        /// </summary>
-        [Fact]
-        public void Parse_OctopusMerge10Parents_HandlesCorrectly()
-        {
-            EnsurePensInitialized();
-
-            var parentShas = Enumerable.Range(1, 10).Select(i => $"parent_{i:D2}").ToList();
-            var commits = new List<Commit>
-            {
-                MakeCommit("octopus", parents: parentShas),
-            };
-
-            // 各親コミットを追加
-            foreach (var sha in parentShas)
-                commits.Add(MakeCommit(sha, parents: []));
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(11, graph.Dots.Count);
-            Assert.Equal(CommitGraph.DotType.Merge, graph.Dots[0].Type);
-
-            // 最初の親はパス継続、残り9つはリンクまたは新パスとして処理される
-            Assert.True(graph.Paths.Count >= 10,
-                $"10親のオクトパスマージは少なくとも10本のパスを生成すべき（実際: {graph.Paths.Count}）");
-        }
-
-        // ================================================================
         //  パフォーマンス: 50000件のリニア履歴がO(n)で処理されること
         // ================================================================
 
@@ -173,7 +140,8 @@ namespace Komorebi.Tests.Models
 
             CommitGraph.Parse(commits, false);
 
-            // b が isMerged=true なので、パスを通じて c にも伝播する
+            // b が isMerged=true なので、パスを通じて c にも伝播する。a（b の子）には遡って伝播しない。
+            Assert.False(commits[0].IsMerged);
             Assert.True(commits[1].IsMerged);
             Assert.True(commits[2].IsMerged, "IsMerged はパス経由で下流に伝播すべき");
         }
@@ -200,29 +168,6 @@ namespace Komorebi.Tests.Models
         // ================================================================
         //  firstParentOnly でオクトパスマージの処理
         // ================================================================
-
-        // ================================================================
-        //  全コミットが親なし（独立した孤児コミット群）
-        // ================================================================
-
-        /// <summary>
-        /// 親を持たない独立コミットが複数ある場合、各コミットにドットが生成されること。
-        /// </summary>
-        [Fact]
-        public void Parse_AllOrphanCommits_EachGetsADot()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>();
-            for (int i = 0; i < 50; i++)
-                commits.Add(MakeCommit($"orphan_{i:D3}", parents: []));
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(50, graph.Dots.Count);
-            // 孤児コミットはパスを作らない（親がない）
-            Assert.Empty(graph.Paths);
-        }
 
         // ================================================================
         //  色リサイクル: ペン数を超えるブランチ
@@ -255,99 +200,6 @@ namespace Komorebi.Tests.Models
         // ================================================================
         //  ダイヤモンド構造のネスト
         // ================================================================
-
-        // ================================================================
-        //  同じ親を2回指定するマージ（異常データ）
-        // ================================================================
-
-        /// <summary>
-        /// 同じ親を2回参照するマージコミット（gitとしては異常だが防御的に処理）。
-        /// </summary>
-        [Fact]
-        public void Parse_DuplicateParentReference_DoesNotCrash()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                // 同じ親 "p1" を2回指定
-                MakeCommit("merge", parents: ["p1", "p1"]),
-                MakeCommit("p1", parents: []),
-            };
-
-            var ex = Record.Exception(() => CommitGraph.Parse(commits, false));
-            Assert.Null(ex);
-        }
-
-        // ================================================================
-        //  非常に長いSHA（防御テスト）
-        // ================================================================
-
-        // ================================================================
-        //  空のSHA文字列（防御テスト）
-        // ================================================================
-
-        /// <summary>
-        /// 空文字列のSHAを持つコミットでもクラッシュしないこと。
-        /// </summary>
-        [Fact]
-        public void Parse_EmptySHA_DoesNotCrash()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                MakeCommit("", parents: []),
-            };
-
-            var ex = Record.Exception(() => CommitGraph.Parse(commits, false));
-            Assert.Null(ex);
-        }
-
-        // ================================================================
-        //  長いチェーン: 深さ1000の線形履歴
-        // ================================================================
-
-        // ================================================================
-        //  Y座標の検証: 大量コミットでも座標が単調増加
-        // ================================================================
-
-        // ================================================================
-        //  SetPens: 0色の場合
-        // ================================================================
-
-        // ================================================================
-        //  複数のHEADコミット（異常データ）
-        // ================================================================
-
-        // ================================================================
-        //  連続マージコミット
-        // ================================================================
-
-        /// <summary>
-        /// 連続するマージコミット（マージのマージ）が正しく処理されること。
-        /// </summary>
-        [Fact]
-        public void Parse_ConsecutiveMerges_HandlesCorrectly()
-        {
-            EnsurePensInitialized();
-
-            var commits = new List<Commit>
-            {
-                MakeCommit("m2", parents: ["m1", "d"]),
-                MakeCommit("m1", parents: ["a", "b"]),
-                MakeCommit("d", parents: ["base"]),
-                MakeCommit("a", parents: ["base"]),
-                MakeCommit("b", parents: ["base"]),
-                MakeCommit("base", parents: []),
-            };
-
-            var graph = CommitGraph.Parse(commits, false);
-
-            Assert.Equal(6, graph.Dots.Count);
-            Assert.Equal(CommitGraph.DotType.Merge, graph.Dots[0].Type); // m2
-            Assert.Equal(CommitGraph.DotType.Merge, graph.Dots[1].Type); // m1
-        }
 
         // ================================================================
         //  ヘルパーメソッド

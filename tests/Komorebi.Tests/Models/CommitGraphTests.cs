@@ -96,6 +96,9 @@ namespace Komorebi.Tests.Models
 
             // No links because there are no merge parents
             Assert.Empty(graph.Links);
+
+            // 親が無いので、続行するパスも作られない
+            Assert.Empty(graph.Paths);
         }
 
         // ================================================================

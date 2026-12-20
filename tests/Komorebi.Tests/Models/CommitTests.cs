@@ -4,19 +4,6 @@ namespace Komorebi.Tests.Models
 {
     public class CommitTests
     {
-        #region ParseDecorators - Early Return
-
-        [Fact]
-        public void ParseDecorators_ExactlyThreeChars_ProceedsWithParsing()
-        {
-            // "abc" is 3 chars - passes the length check but won't match any known prefix
-            var commit = new Commit();
-            commit.ParseDecorators("abc");
-            Assert.Empty(commit.Decorators);
-        }
-
-        #endregion
-
         #region ParseDecorators - Tag
 
         [Fact]

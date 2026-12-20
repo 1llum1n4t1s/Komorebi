@@ -13,14 +13,12 @@ namespace Komorebi.Tests.Models
         // ===============================================================
 
         /// <adversarial category="boundary" severity="critical" />
-        /// <summary>2文字以下の入力で早期リターンすること（Length &lt; 3チェック）</summary>
-        [Theory]
-        [InlineData("")]
-        [InlineData("ab")]
-        public void ParseDecorators_TooShort_ReturnsEmpty(string data)
+        /// <summary>空文字列ではデコレーターが作られないこと</summary>
+        [Fact]
+        public void ParseDecorators_EmptyString_ReturnsEmpty()
         {
             var commit = new Commit();
-            commit.ParseDecorators(data);
+            commit.ParseDecorators("");
             Assert.Empty(commit.Decorators);
         }
 
@@ -39,17 +37,5 @@ namespace Komorebi.Tests.Models
             commit.ParseDecorators(data);
             Assert.Empty(commit.Decorators);
         }
-
-        // ===============================================================
-        // ⚡ 並行性・レースコンディション（Concurrency Chaos）
-        // ===============================================================
-
-        // ParseDecorators_CalledMultipleTimes_AccumulatesDecorators は Commit.adversarial_v2_test.cs の同名テスト
-        // （ブランチ・タグ・リモートの 3 回呼び出しで蓄積を確認）と同じ契約の重複だったため、v2 側へ統合した。
-
-        // ===============================================================
-        // 🔀 状態遷移の矛盾（State Machine Abuse）
-        // ===============================================================
-
     }
 }

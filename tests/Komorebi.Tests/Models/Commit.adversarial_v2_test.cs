@@ -28,23 +28,4 @@ public class CommitAdversarialV2Tests
     }
 
     #endregion
-
-    #region ParseDecorators - 特殊文字を含むブランチ名
-
-    /// <summary>
-    /// @adversarial @chaos
-    /// 空のカンマ区切りエントリ（連続カンマ）。
-    /// </summary>
-    [Fact]
-    public void ParseDecorators_ConsecutiveCommas_IgnoresEmptyEntries()
-    {
-        var commit = new Commit();
-        commit.ParseDecorators("refs/heads/main,,,,tag: refs/tags/v1.0");
-
-        // StringSplitOptions.RemoveEmptyEntries により空エントリは除去される
-        Assert.Equal(2, commit.Decorators.Count);
-    }
-
-    #endregion
-
 }

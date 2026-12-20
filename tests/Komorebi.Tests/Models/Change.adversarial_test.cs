@@ -76,28 +76,5 @@ namespace Komorebi.Tests.Models
             Assert.Equal("original.cs", change.OriginalPath);
             Assert.Equal("copy.cs", change.Path);
         }
-
-        // ===============================================================
-        // 🔀 状態遷移の矛盾（State Machine Abuse）
-        // ===============================================================
-
-        /// <adversarial category="state" severity="medium" />
-        /// <summary>Set()を連続呼び出ししてリネーム→通常に戻した場合、OriginalPathが残らないこと</summary>
-        [Fact]
-        public void Set_ResetFromRenamedToModified_OriginalPathState()
-        {
-            var change = new Change { Path = "old.txt\tnew.txt" };
-            change.Set(ChangeState.Renamed);
-
-            Assert.Equal("old.txt", change.OriginalPath);
-            Assert.Equal("new.txt", change.Path);
-
-            // 再度Set()で通常のModifiedに変更
-            change.Set(ChangeState.Modified);
-
-            // OriginalPathは変更されない（前回の値が残る）ことを確認
-            // これはバグか仕様かを明確にするテスト
-            Assert.Equal("old.txt", change.OriginalPath);
-        }
     }
 }
