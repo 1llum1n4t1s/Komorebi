@@ -80,7 +80,9 @@ public class RepositorySettings
     } = [];
 
     /// <summary>
-    /// 指定されたgit共通ディレクトリからリポジトリ設定を取得する（キャッシュ付き）
+    /// 指定されたgit共通ディレクトリからリポジトリ設定を取得する（キャッシュ付き）。
+    /// worktree とメインリポジトリは同じ komorebi.settings を共有するため、取得のたびに参照を数え、
+    /// 対応する <see cref="Evict"/> が全て呼ばれるまで同じインスタンスを返し続ける。
     /// </summary>
     /// <param name="gitCommonDir">gitの共通ディレクトリパス</param>
     /// <returns>リポジトリ設定インスタンス</returns>
@@ -88,9 +90,26 @@ public class RepositorySettings
     {
         var fileInfo = new FileInfo(Path.Combine(gitCommonDir, "komorebi.settings"));
         var fullpath = fileInfo.FullName;
-        if (_cache.TryGetValue(fullpath, out var setting))
-            return setting;
 
+        lock (s_cacheLock)
+        {
+            if (s_cache.TryGetValue(fullpath, out var cached))
+            {
+                cached._refCount++;
+                return cached;
+            }
+
+            var created = Load(fullpath);
+            created._refCount = 1;
+            s_cache.Add(fullpath, created);
+            return created;
+        }
+    }
+
+    /// <summary>設定ファイルを読み込み、読込時点の内容でハッシュを確定させたインスタンスを作る（キャッシュには入れない）</summary>
+    private static RepositorySettings Load(string fullpath)
+    {
+        RepositorySettings? setting;
         if (!File.Exists(fullpath))
         {
             setting = new();
@@ -121,14 +140,14 @@ public class RepositorySettings
         setting._orgHash = HashContent(formatted);
 
         setting._file = fullpath;
-        _cache.Add(fullpath, setting);
         return setting;
     }
 
     /// <summary>
-    /// 指定されたリポジトリ設定をキャッシュから除去する。
-    /// Repository.Close() から呼ばれ、プロセス寿命で成長し続ける _cache を抑制する。
-    /// また、外部エディタで komorebi.settings を書き換えた後に再取得させる手段としても使える。
+    /// <see cref="Get"/> で得た参照を1つ手放す。同じ設定ファイルを共有する参照（worktree とメインリポジトリの
+    /// 別タブなど）が残っていればキャッシュは維持し、最後の参照が手放されたときだけキャッシュから除去する。
+    /// 無条件に除去すると、開いたままの他タブとは別インスタンスが並び、片方の古い内容で他方の変更を上書きしてしまう。
+    /// Repository.Close() から呼ばれ、プロセス寿命で成長し続けるキャッシュを抑制する。
     /// Get() と同じロジックで fullpath を算出するため、キー不一致のリスクはない。
     /// </summary>
     /// <param name="gitCommonDir">gitの共通ディレクトリパス（Get() に渡したものと同じ）</param>
@@ -137,32 +156,33 @@ public class RepositorySettings
         if (string.IsNullOrEmpty(gitCommonDir))
             return;
         var fullpath = new FileInfo(Path.Combine(gitCommonDir, "komorebi.settings")).FullName;
-        _cache.Remove(fullpath);
+
+        lock (s_cacheLock)
+        {
+            if (s_cache.TryGetValue(fullpath, out var cached) && --cached._refCount <= 0)
+                s_cache.Remove(fullpath);
+        }
     }
 
     /// <summary>
     /// 設定をファイルに非同期で保存する。内容が変更されていない場合は保存をスキップする。
+    /// 保存に失敗した場合は例外を呼び出し元へ伝える（<c>_orgHash</c> は更新しないため、再度の保存で再試行できる）。
     /// </summary>
     public async Task SaveAsync()
     {
-        try
+        var content = JsonSerializer.Serialize(this, JsonCodeGen.Default.RepositorySettings);
+        var hash = HashContent(content);
+        if (!hash.Equals(_orgHash, StringComparison.Ordinal))
         {
-            var content = JsonSerializer.Serialize(this, JsonCodeGen.Default.RepositorySettings);
-            var hash = HashContent(content);
-            if (!hash.Equals(_orgHash, StringComparison.Ordinal))
-            {
-                // upstream 50367b7e: tmp に書いてから rename で置換し、書き込み途中の例外・プロセスのクラッシュで
-                // 設定ファイルが途中までの内容に置き換わって全設定がロストするのを防ぐ。
-                // fsync はしないため電源断・OS クラッシュ時の永続性までは保証しない（AtomicTextFile 参照）。
-                // tmp 名は Guid 付き（並行保存時の衝突回避）で、失敗時は AtomicTextFile が tmp を削除する
-                // （upstream は失敗時に tmp が残る。Komorebi 独自の後始末）。
-                await AtomicTextFile.WriteAllTextAsync(_file, content);
-                _orgHash = hash;
-            }
-        }
-        catch
-        {
-            // Ignore save errors
+            // upstream 50367b7e: tmp に書いてから rename で置換し、書き込み途中の例外・プロセスのクラッシュで
+            // 設定ファイルが途中までの内容に置き換わって全設定がロストするのを防ぐ。
+            // fsync はしないため電源断・OS クラッシュ時の永続性までは保証しない（AtomicTextFile 参照）。
+            // tmp 名は Guid 付き（並行保存時の衝突回避）で、失敗時は AtomicTextFile が tmp を削除する
+            // （upstream は失敗時に tmp が残る。Komorebi 独自の後始末）。
+            // 書き込み失敗（読み取り専用・ディスク満杯・ロック等）は握りつぶさず呼び出し元へ伝える。
+            // 唯一の呼び出し元 RepositoryConfigure.SaveAsync が Alert と HasSaveError で利用者へ知らせ、ダイアログを閉じない。
+            await AtomicTextFile.WriteAllTextAsync(_file, content);
+            _orgHash = hash;
         }
     }
 
@@ -231,8 +251,12 @@ public class RepositorySettings
         return Convert.ToHexStringLower(hash);
     }
 
-    /// <summary>設定ファイルのキャッシュ（フルパス→設定インスタンス）</summary>
-    private static Dictionary<string, RepositorySettings> _cache = [];
+    /// <summary>設定ファイルのキャッシュ（フルパス→設定インスタンス）。アクセスは s_cacheLock で直列化する</summary>
+    private static readonly Dictionary<string, RepositorySettings> s_cache = [];
+    /// <summary>s_cache と各インスタンスの _refCount を保護するロック</summary>
+    private static readonly object s_cacheLock = new();
+    /// <summary>この設定インスタンスを共有している参照数（Get で加算、Evict で減算。s_cacheLock 内でのみ変更する）</summary>
+    private int _refCount;
     /// <summary>設定ファイルのフルパス</summary>
     private string _file = string.Empty;
     /// <summary>最後に保存した内容のMD5ハッシュ（変更検出用）</summary>

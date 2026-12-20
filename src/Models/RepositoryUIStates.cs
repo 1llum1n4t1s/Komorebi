@@ -333,8 +333,10 @@ public class RepositoryUIStates
                 using var stream = File.OpenRead(fullpath);
                 states = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositoryUIStates);
             }
-            catch
+            catch (Exception ex)
             {
+                // 壊れた UI 状態は既定値で続行する（保存形式・フォールバックは従来どおり）。原因調査のため警告を残す。
+                Logger.Log($"UI 状態の読み込みに失敗したため既定値を使用: {fullpath} - {ex.Message}", LogLevel.Warning);
                 states = new RepositoryUIStates();
             }
         }
@@ -363,9 +365,10 @@ public class RepositoryUIStates
             var content = JsonSerializer.Serialize(this, JsonCodeGen.Default.RepositoryUIStates);
             AtomicTextFile.WriteAllText(_file, content);
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore save errors
+            // 保存失敗でもタブを閉じる処理は続行する。原因調査のため警告を残す（今までは握り潰し）。
+            Logger.Log($"UI 状態の保存に失敗: {_file} - {ex.Message}", LogLevel.Warning);
         }
     }
 

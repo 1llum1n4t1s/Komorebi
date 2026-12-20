@@ -810,9 +810,12 @@ public class Repository : ObservableObject, Models.IRepository
         _filterDebounceTimer?.Dispose();
         _filterDebounceTimer = null;
 
-        // RepositorySettings の静的キャッシュ(_cache)がプロセス寿命で成長し続けるのを防ぐ。
-        // 同時に、外部で komorebi.settings が更新された場合でも次回 Open で再読込される。
-        Models.RepositorySettings.Evict(_gitCommonDir);
+        // RepositorySettings の静的キャッシュがプロセス寿命で成長し続けるのを防ぐ。
+        // worktree とメインリポジトリは同じ komorebi.settings を共有するため、Evict は参照カウントを1つ減らすだけで、
+        // 共有している他タブが開いている間はキャッシュを維持する（別インスタンスが並んで互いの変更を上書きするのを防ぐ）。
+        // Close の二重呼び出しで他タブの参照まで減らさないよう、Open で取得した参照がある場合だけ手放す。
+        if (_settings is not null)
+            Models.RepositorySettings.Evict(_gitCommonDir);
 
         _settings = null;
         _historyFilterMode = Models.FilterMode.None;
@@ -2120,13 +2123,20 @@ public class Repository : ObservableObject, Models.IRepository
     /// </summary>
     public async Task AutoUpdateSubmodulesAsync(Models.ICommandLog log)
     {
+        // Pull/Checkout などの実行中にタブを閉じると Close() が _settings を null にする（PITFALLS「Repository.Close」）。
+        // async タスクは _isClosed で早期 return し、呼び出し元（ポップアップ）は例外にならず自動スタッシュの復元へ進める。
+        // _settings は await をまたいで参照しないよう、閉じられていない時点の値をローカルへ取っておく。
+        var settings = _settings;
+        if (_isClosed || settings is null)
+            return;
+
         var submodules = await new Commands.QueryUpdatableSubmodules(FullPath, false).GetResultAsync();
-        if (submodules.Count == 0)
+        if (_isClosed || submodules.Count == 0)
             return;
 
         do
         {
-            if (_settings.AskBeforeAutoUpdatingSubmodules)
+            if (settings.AskBeforeAutoUpdatingSubmodules)
             {
                 var builder = new StringBuilder();
                 builder.Append("\n\n");
@@ -2136,13 +2146,13 @@ public class Repository : ObservableObject, Models.IRepository
 
                 var msg = App.Text("Checkout.WarnUpdatingSubmodules", builder.ToString());
                 var shouldContinue = await App.AskConfirmAsync(msg, Models.ConfirmButtonType.YesNo);
-                if (!shouldContinue)
+                if (!shouldContinue || _isClosed)
                     break;
             }
 
             await new Commands.Submodule(FullPath)
                 .Use(log)
-                .UpdateAsync(submodules, false, _settings.EnableRecursiveWhenAutoUpdatingSubmodules, false);
+                .UpdateAsync(submodules, false, settings.EnableRecursiveWhenAutoUpdatingSubmodules, false);
         } while (false);
     }
 
@@ -2569,9 +2579,12 @@ public class Repository : ObservableObject, Models.IRepository
                     await new Commands.Fetch(FullPath, remote).Use(log).RunAsync();
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore all exceptions — autofetch failures must never impair UI interactivity.
+            // autofetch の失敗は UI の操作性を損なわないよう処理を続けるが、原因調査のため警告を残す（今までは握り潰し）。
+            // タブを閉じた直後の競合による例外は想定内なので記録しない。
+            if (!_isClosed)
+                Models.Logger.Log($"自動 fetch に失敗: {FullPath} - {ex.Message}", Models.LogLevel.Warning);
         }
         finally
         {

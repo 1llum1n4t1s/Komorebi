@@ -254,9 +254,10 @@ public class RepositoryNode : ObservableObject
                 Name = minimalInfo.FriendlyName;
             Bookmark = minimalInfo.Bookmark;
         }
-        catch
+        catch (Exception ex)
         {
-            // 読み込みエラーは無視して既定値のまま使用する。
+            // 読み込みエラーは既定値のまま使用して続行する。原因調査のため警告を残す。
+            Models.Logger.Log($"リポジトリノード情報の読み込みに失敗したため既定値を使用: {savedTo} - {ex.Message}", Models.LogLevel.Warning);
         }
     }
 
@@ -284,9 +285,10 @@ public class RepositoryNode : ObservableObject
             // （RepositorySettings / RepositoryUIStates と同じ AtomicTextFile。失敗時は例外を戻すので下で握りつぶす）。
             Models.AtomicTextFile.WriteAllText(savedTo, JsonSerializer.Serialize(minimalInfo, JsonCodeGen.Default.RepositoryNodeMinimalInfo));
         }
-        catch
+        catch (Exception ex)
         {
-            // 書き込みエラー（リポジトリディレクトリがタブを開いたまま削除された等）は無視する。
+            // 書き込みエラー（リポジトリディレクトリがタブを開いたまま削除された等）でもタブを閉じる処理は続行する。警告だけ残す。
+            Models.Logger.Log($"リポジトリノード情報の保存に失敗: {savedTo} - {ex.Message}", Models.LogLevel.Warning);
         }
     }
 
