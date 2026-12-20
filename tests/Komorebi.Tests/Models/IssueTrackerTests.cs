@@ -44,11 +44,14 @@ namespace Komorebi.Tests.Models
             Assert.Equal(0, collector.Count);
         }
 
-        [Fact]
-        public void Matches_NullURLTemplate_DoesNothing()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void Matches_NullURLTemplate_DoesNothing(string? template)
         {
             var tracker = new IssueTracker();
             tracker.RegexString = @"#(\d+)";
+            tracker.URLTemplate = template!; // null は未設定の既定値と同じ状態を作る
             var collector = new InlineElementCollector();
             tracker.Matches(collector, "test #123 message");
             Assert.Equal(0, collector.Count);
@@ -115,6 +118,26 @@ namespace Komorebi.Tests.Models
 
             Assert.Equal(1, collector.Count);
             Assert.Equal("https://github.com/owner/repo/issues/42", collector[0].Link);
+        }
+
+        // 上流の Replace 連鎖と同じ互換仕様（$10 は短い番号から試す、不成立・範囲外・$0 は残す、$ なしはそのまま）
+        [Theory]
+        [InlineData(@"#(\d+)", "x$10", "#42", "x420")]
+        [InlineData(@"(a)?-(b)", "$1/$2", "-b", "$1/b")]
+        [InlineData(@"#(\d+)", "fixed-url", "#42", "fixed-url")]
+        [InlineData(@"#(\d+)", "u/$", "#42", "u/$")]
+        [InlineData(@"#(\d+)", "$0/$1", "#42", "$0/42")]
+        public void Matches_PlaceholderCompatibility_ExpandsAsDocumented(string regex, string template, string input, string expected)
+        {
+            var tracker = new IssueTracker();
+            tracker.RegexString = regex;
+            tracker.URLTemplate = template;
+            var collector = new InlineElementCollector();
+
+            tracker.Matches(collector, input);
+
+            Assert.Equal(1, collector.Count);
+            Assert.Equal(expected, collector[0].Link);
         }
 
         #endregion

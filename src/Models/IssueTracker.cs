@@ -108,15 +108,7 @@ public class IssueTracker : ObservableObject
                     continue;
 
                 // URLテンプレートのプレースホルダーをマッチグループで置換
-                // パフォーマンス: StringBuilderで1回のみ構築（旧: Replace()チェーンで毎回新規string割り当て）
-                var sb = new StringBuilder(_urlTemplate);
-                for (var j = 1; j < match.Groups.Count; j++)
-                {
-                    var group = match.Groups[j];
-                    if (group.Success)
-                        sb.Replace($"${j}", group.Value);
-                }
-                var link = sb.ToString();
+                var link = ExpandTemplate(_urlTemplate, match.Groups);
 
                 // リンク要素として追加
                 outs.Add(new InlineElement(InlineElementType.Link, start, len, link));
@@ -126,6 +118,63 @@ public class IssueTracker : ObservableObject
         {
             // ReDoS対策：タイムアウト時は静かに中断
         }
+    }
+
+    /// <summary>
+    /// テンプレート中の $N（N は 1 以上のグループ番号）を、1 パスでグループ値に展開する。
+    /// 上流（SourceGit）は $1, $2... を順に Replace していたため、グループ値に "$2" などが含まれると
+    /// 後続の置換で再展開された。Komorebi では展開済みの値を再走査しない（上流との差分）。
+    /// 従来どおり、$10 は番号の短い方から試す（グループ 1 が成功していれば $1 + "0"）。
+    /// 成功していないグループ・存在しない番号・$ の後が数字でない箇所は、そのまま残す。
+    /// </summary>
+    private static string ExpandTemplate(string template, GroupCollection groups)
+    {
+        if (template.IndexOf('$') < 0)
+            return template;
+
+        var sb = new StringBuilder(template.Length);
+        var i = 0;
+        while (i < template.Length)
+        {
+            var ch = template[i];
+            if (ch != '$' || i + 1 >= template.Length || template[i + 1] < '1' || template[i + 1] > '9')
+            {
+                sb.Append(ch);
+                i++;
+                continue;
+            }
+
+            // 先頭が 1-9 の数字列を短い方から伸ばし、最初に成功したグループへ置換する
+            var number = 0;
+            var end = i + 1;
+            var replaced = false;
+            while (end < template.Length && template[end] >= '0' && template[end] <= '9')
+            {
+                number = number * 10 + (template[end] - '0');
+                end++;
+
+                // 以降は番号が大きくなるだけなので打ち切る
+                if (number >= groups.Count)
+                    break;
+
+                var group = groups[number];
+                if (group.Success)
+                {
+                    sb.Append(group.Value);
+                    i = end;
+                    replaced = true;
+                    break;
+                }
+            }
+
+            if (!replaced)
+            {
+                sb.Append(ch);
+                i++;
+            }
+        }
+
+        return sb.ToString();
     }
 
     private bool _isShared;

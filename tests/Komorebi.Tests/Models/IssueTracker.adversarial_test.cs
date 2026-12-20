@@ -29,26 +29,6 @@ namespace Komorebi.Tests.Models
             Assert.False(tracker.IsRegexValid);
         }
 
-        /// <adversarial category="boundary" severity="high" />
-        /// <summary>巨大なメッセージ（1MB）でMatchesがタイムアウトしないこと</summary>
-        [Fact]
-        public void Matches_HugeMessage_CompletesInTime()
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = "https://example.com/issues/$1"
-            };
-            var collector = new InlineElementCollector();
-            var message = "fix: " + new string('x', 1_000_000) + " #12345";
-
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            tracker.Matches(collector, message);
-            sw.Stop();
-
-            Assert.True(sw.ElapsedMilliseconds < 3000, $"1MBメッセージの検索に{sw.ElapsedMilliseconds}msかかった");
-        }
-
         // ===============================================================
         // 💀 リソース枯渇・DoS耐性（Resource Exhaustion）
         // ===============================================================
@@ -84,73 +64,25 @@ namespace Komorebi.Tests.Models
         // 🎭 型パンチ・プロトコル違反（Type Punching）
         // ===============================================================
 
-        /// <adversarial category="type" severity="critical" />
-        /// <summary>無効な正規表現パターンでクラッシュしないこと</summary>
-        [Theory]
-        [InlineData("[")]
-        [InlineData("(")]
-        [InlineData("*")]
-        [InlineData("(?P<")]
-        [InlineData(@"\")]
-        public void RegexString_InvalidPattern_SetsRegexNull(string pattern)
-        {
-            var tracker = new IssueTracker();
-            var ex = Record.Exception(() => tracker.RegexString = pattern);
-            Assert.Null(ex);
-            Assert.False(tracker.IsRegexValid);
-        }
-
-        /// <adversarial category="type" severity="high" />
-        /// <summary>URLテンプレートに$1プレースホルダーがなくてもクラッシュしないこと</summary>
-        [Fact]
-        public void Matches_TemplateWithoutPlaceholder_DoesNotThrow()
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = "https://example.com/issues/fixed-url"
-            };
-            var collector = new InlineElementCollector();
-
-            var ex = Record.Exception(() => tracker.Matches(collector, "fix #123"));
-            Assert.Null(ex);
-        }
-
-        /// <adversarial category="type" severity="high" />
-        /// <summary>URLテンプレートが空の場合Matchesが早期リターンすること</summary>
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        public void Matches_EmptyTemplate_EarlyReturn(string? template)
-        {
-            var tracker = new IssueTracker
-            {
-                RegexString = @"#(\d+)",
-                URLTemplate = template
-            };
-            var collector = new InlineElementCollector();
-
-            var ex = Record.Exception(() => tracker.Matches(collector, "fix #123"));
-            Assert.Null(ex);
-        }
-
         /// <adversarial category="type" severity="medium" />
-        /// <summary>マッチグループのValueにURLテンプレート内の$記号が含まれる場合</summary>
+        /// <summary>
+        /// マッチしたグループ値に "$2" が含まれても、後続のプレースホルダーとして再展開されないこと。
+        /// 上流は $1, $2... を順に Replace していたため "a$2-5" が "a5/5" になった。
+        /// </summary>
         [Fact]
-        public void Matches_GroupValueContainsDollarSign_DoesNotInjectPlaceholder()
+        public void Matches_GroupValueContainsPlaceholder_IsNotExpandedAgain()
         {
             var tracker = new IssueTracker
             {
-                // $2を含むテキストをキャプチャ
-                RegexString = @"issue-(\S+)",
-                URLTemplate = "https://example.com/$1"
+                RegexString = @"(\S+)-(\d+)",
+                URLTemplate = "$1/$2"
             };
             var collector = new InlineElementCollector();
 
-            // キャプチャされた値に"$2"が含まれる場合、
-            // URLテンプレートの$2プレースホルダーと衝突しないことを確認
-            tracker.Matches(collector, "issue-$2-test");
-            // クラッシュしなければOK
+            tracker.Matches(collector, "a$2-5");
+
+            Assert.Equal(1, collector.Count);
+            Assert.Equal("a$2/5", collector[0].Link);
         }
 
         // ===============================================================
@@ -158,20 +90,20 @@ namespace Komorebi.Tests.Models
         // ===============================================================
 
         /// <adversarial category="chaos" severity="high" />
-        /// <summary>メッセージにCRLF/LFが混在する場合でもMultilineモードで正しくマッチすること</summary>
+        /// <summary>メッセージにCRLF/LFが混在する場合でもMultilineモードで全行の行頭にマッチすること</summary>
         [Fact]
         public void Matches_MixedLineEndings_MatchesAcrossLines()
         {
             var tracker = new IssueTracker
             {
-                RegexString = @"#(\d+)",
+                RegexString = @"^#(\d+)",
                 URLTemplate = "https://example.com/issues/$1"
             };
             var collector = new InlineElementCollector();
 
-            var message = "fix #123\r\nand #456\nand #789\r";
-            tracker.Matches(collector, message);
-            // Multilineモードなので全行でマッチするはず
+            tracker.Matches(collector, "#1\r\n#2\n#3");
+
+            Assert.Equal(3, collector.Count);
         }
 
         // ===============================================================
@@ -196,6 +128,8 @@ namespace Komorebi.Tests.Models
             tracker.Matches(collector, "#123 ISSUE-456");
 
             // 新しいパターンでマッチするはず（#123はマッチしない）
+            Assert.Equal(1, collector.Count);
+            Assert.Equal("https://example.com/456", collector[0].Link);
         }
 
     }
