@@ -12,7 +12,7 @@
     <Button Classes="caption_button max_or_restore_btn" Win32Properties.NonClientHitTestResult="MaxButton" Click="MaximizeOrRestoreWindow" IsVisible="{Binding !#ThisControl.IsCloseButtonOnly}">
       <Path Width="10" Height="10" Margin="0,4,0,0"/>
     </Button>
-    <Button Classes="caption_button" Win32Properties.NonClientHitTestResult="Close" Click="CloseWindow">
+    <Button Classes="caption_button" Win32Properties.NonClientHitTestResult="Close" Click="CloseWindow" AutomationProperties.Name="{DynamicResource Text.Close}">
       <Path Width="9" Height="9" Margin="0,4,2,0" Data="{StaticResource Icons.Window.Close}"/>
     </Button>
   </StackPanel>

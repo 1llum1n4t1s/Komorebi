@@ -38,6 +38,10 @@
       <Color x:Key="Color.RemoteReachability.SomeUnreachable">Gold</Color>
       <Color x:Key="Color.RemoteReachability.AllUnreachable">Red</Color>
       <Color x:Key="Color.RemoteReachability.NoRemotes">Gray</Color>
+      <!-- ヒント枠（翻訳+対処法）の配色。旧来の直書き色と同じ値をテーマ上書き可能にする -->
+      <Color x:Key="Color.Hint.Background">#1A4FC3F7</Color>
+      <Color x:Key="Color.Hint.Border">#504FC3F7</Color>
+      <Color x:Key="Color.Hint.Foreground">#FF4FC3F7</Color>
       <Color x:Key="Color.DialogCloseHovered">#FFC42B1C</Color>
     </ResourceDictionary>
 
@@ -78,6 +82,10 @@
       <Color x:Key="Color.RemoteReachability.SomeUnreachable">Gold</Color>
       <Color x:Key="Color.RemoteReachability.AllUnreachable">Red</Color>
       <Color x:Key="Color.RemoteReachability.NoRemotes">Gray</Color>
+      <!-- ヒント枠。既定ではライトと同じ配色を維持する -->
+      <Color x:Key="Color.Hint.Background">#1A4FC3F7</Color>
+      <Color x:Key="Color.Hint.Border">#504FC3F7</Color>
+      <Color x:Key="Color.Hint.Foreground">#FF4FC3F7</Color>
       <Color x:Key="Color.DialogCloseHovered">#FFC42B1C</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
@@ -120,6 +128,9 @@
   <SolidColorBrush x:Key="Brush.RemoteReachability.SomeUnreachable" Color="{DynamicResource Color.RemoteReachability.SomeUnreachable}"/>
   <SolidColorBrush x:Key="Brush.RemoteReachability.AllUnreachable" Color="{DynamicResource Color.RemoteReachability.AllUnreachable}"/>
   <SolidColorBrush x:Key="Brush.RemoteReachability.NoRemotes" Color="{DynamicResource Color.RemoteReachability.NoRemotes}"/>
+  <SolidColorBrush x:Key="Brush.Hint.Background" Color="{DynamicResource Color.Hint.Background}"/>
+  <SolidColorBrush x:Key="Brush.Hint.Border" Color="{DynamicResource Color.Hint.Border}"/>
+  <SolidColorBrush x:Key="Brush.Hint.Foreground" Color="{DynamicResource Color.Hint.Foreground}"/>
 
   <FontFamily x:Key="Fonts.Default">fonts:Inter#Inter</FontFamily>
   <FontFamily x:Key="Fonts.Monospace">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>

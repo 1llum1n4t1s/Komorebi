@@ -20,19 +20,19 @@
               Margin="0,16,0,0"
               Padding="8"
               CornerRadius="4"
-              Background="#1A4FC3F7"
-              BorderBrush="#504FC3F7"
+              Background="{DynamicResource Brush.Hint.Background}"
+              BorderBrush="{DynamicResource Brush.Hint.Border}"
               BorderThickness="1"
               IsVisible="False">
         <DockPanel>
           <Path Width="14" Height="14"
                 Data="{StaticResource Icons.Info}"
-                Fill="#4FC3F7"
+                Fill="{DynamicResource Brush.Hint.Foreground}"
                 VerticalAlignment="Top"
                 Margin="0,2,6,0"
                 DockPanel.Dock="Left"/>
           <TextBlock x:Name="TxtHint"
-                     Foreground="#4FC3F7"
+                     Foreground="{DynamicResource Brush.Hint.Foreground}"
                      FontSize="12"
                      TextWrapping="Wrap"/>
         </DockPanel>
