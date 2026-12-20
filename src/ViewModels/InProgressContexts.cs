@@ -301,7 +301,7 @@ public class RebaseInProgress : InProgressContext
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Failed to query rebase info: {ex.Message}");
+                Models.Logger.Log($"リベース情報 (StoppedAt/Onto) の取得に失敗、SHA のみで代用: {ex.Message}", Models.LogLevel.Warning);
                 StoppedAt = new Models.Commit() { SHA = stoppedSHA };
                 Onto = new Models.Commit() { SHA = ontoSHA };
             }

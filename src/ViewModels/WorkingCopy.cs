@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -386,13 +387,19 @@ public class WorkingCopy : ObservableObject, IDisposable
         if (!_useAmend && !IsChanged(_cached, changes))
         {
             // 変更なし: 選択の差分詳細のみリフレッシュ
+            // 進行中操作の判定（コンストラクタが git を起動する）は UI スレッドの外で行う。
+            if (cancellationToken.IsCancellationRequested)
+                return;
+
+            var unchangedInProgress = DetectInProgressContext();
+
             Dispatcher.UIThread.Invoke(() =>
             {
                 if (cancellationToken.IsCancellationRequested)
                     return;
 
                 HasUnsolvedConflicts = _cached.Find(x => x.IsConflicted) is not null;
-                UpdateInProgressState();
+                ApplyInProgressState(unchangedInProgress);
                 UpdateDetail();
             });
 
@@ -468,6 +475,12 @@ public class WorkingCopy : ObservableObject, IDisposable
                 selectedUnstaged.Add(firstConflict);
         }
 
+        // 進行中操作の判定（コンストラクタが git を起動する）は UI スレッドの外で行う。
+        if (cancellationToken.IsCancellationRequested)
+            return;
+
+        var detectedInProgress = DetectInProgressContext();
+
         // UIスレッドでプロパティを一括更新
         Dispatcher.UIThread.Invoke(() =>
         {
@@ -485,7 +498,7 @@ public class WorkingCopy : ObservableObject, IDisposable
             SelectedStaged = selectedStaged;
             _isLoadingData = false;
 
-            UpdateInProgressState();
+            ApplyInProgressState(detectedInProgress);
             UpdateDetail();
         });
     }
@@ -798,7 +811,9 @@ public class WorkingCopy : ObservableObject, IDisposable
     public async Task ClearCommitMessageHistoryAsync()
     {
         var sure = await App.AskConfirmAsync(App.Text("WorkingCopy.ClearCommitHistories.Confirm"));
-        if (sure)
+
+        // 確認ダイアログの表示中にタブが閉じられると Settings は null になる（docs/PITFALLS.md「Repository.Close」）
+        if (sure && !_repo.IsClosed)
             _repo.Settings.CommitMessages.Clear();
     }
 
@@ -863,6 +878,11 @@ public class WorkingCopy : ObservableObject, IDisposable
                     allowEmpty = true;
             }
         }
+
+        // 上の確認ダイアログや StageChangesAsync の await 中にタブが閉じられると、
+        // Settings（_settings = null）が null になり下の PushCommitMessage で NRE になる。閉じた後は何もしない。
+        if (_repo.IsClosed)
+            return;
 
         IsCommitting = true;
 
@@ -1046,29 +1066,63 @@ public class WorkingCopy : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// gitディレクトリ内のファイルを検査して進行中の操作状態を更新する。
-    /// チェリーピック、リベース、リバート、マージの各状態を検出する。
+    /// <see cref="DetectInProgressContext"/> の結果。コンストラクタが投げた例外は
+    /// UI スレッド側の反映位置まで保持し、従来と同じ位置で投げ直す。
     /// </summary>
-    private void UpdateInProgressState()
+    private readonly record struct InProgressDetection(InProgressContext Context, ExceptionDispatchInfo Error);
+
+    /// <summary>
+    /// gitディレクトリ内のファイルを検査して進行中の操作（チェリーピック、リベース、Am、リバート、マージ）を判定し、
+    /// 対応する InProgressContext を作る。コンストラクタが同期で git を起動するため背景スレッドから呼ぶ。
+    /// 上流の <c>UpdateInProgressState</c> に対応する前半。判定を背景スレッドで行い、反映を
+    /// <see cref="ApplyInProgressState"/>（UI スレッド）で行う（DIVERGE.md の 7 章）。
+    /// UI のフィールド（<c>_inProgressContext</c> など）は読まない。
+    /// 判定から UI への反映までの間に外部の操作で状態が進むと、一瞬古い Context が反映されうる
+    /// （従来もコンストラクタが git を待つ間に同種のずれがあった）。次の監視イベントで直る。
+    /// </summary>
+    private InProgressDetection DetectInProgressContext()
+    {
+        try
+        {
+            // gitディレクトリ内のマーカーファイルで進行中の操作を判定
+            InProgressContext context;
+            if (File.Exists(Path.Combine(_repo.GitDir, "CHERRY_PICK_HEAD")))
+                context = new CherryPickInProgress(_repo);
+            else if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-merge")) || File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "rebasing")))
+                context = new RebaseInProgress(_repo);
+            else if (File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "applying")))
+                // upstream ef017624 / 61e9fcc1: git am は rebase と同じ rebase-apply を使うため、マーカーで区別する。
+                // 上流はマーカーのない rebase-apply を進行なしとみなして削除するが、Komorebi は
+                // apply backend の rebase（rebasing マーカー）を Rebase として扱い、利用者の状態を消さないよう削除しない。
+                context = new AmInProgress(_repo);
+            else if (File.Exists(Path.Combine(_repo.GitDir, "REVERT_HEAD")))
+                context = new RevertInProgress(_repo);
+            else if (File.Exists(Path.Combine(_repo.GitDir, "MERGE_HEAD")))
+                context = new MergeInProgress(_repo);
+            else
+                context = null;
+
+            return new InProgressDetection(context, null);
+        }
+        catch (Exception ex)
+        {
+            // コンストラクタは File.ReadAllText などで例外を投げうる。従来は UI スレッドの反映中に出ていたため、
+            // 保持して ApplyInProgressState の同じ位置（代入の直前）で投げ直す。
+            return new InProgressDetection(null, ExceptionDispatchInfo.Capture(ex));
+        }
+    }
+
+    /// <summary>
+    /// 判定済みの進行中操作を反映し、コミットメッセージを自動入力・消去する。UI スレッドから呼ぶ。
+    /// 上流の <c>UpdateInProgressState</c> に対応する後半（判定は <see cref="DetectInProgressContext"/>）。
+    /// </summary>
+    private void ApplyInProgressState(InProgressDetection detected)
     {
         var oldType = _inProgressContext is not null ? _inProgressContext.GetType() : null;
 
-        // gitディレクトリ内のマーカーファイルで進行中の操作を判定
-        if (File.Exists(Path.Combine(_repo.GitDir, "CHERRY_PICK_HEAD")))
-            InProgressContext = new CherryPickInProgress(_repo);
-        else if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-merge")) || File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "rebasing")))
-            InProgressContext = new RebaseInProgress(_repo);
-        else if (File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "applying")))
-            // upstream ef017624 / 61e9fcc1: git am は rebase と同じ rebase-apply を使うため、マーカーで区別する。
-            // 上流はマーカーのない rebase-apply を進行なしとみなして削除するが、Komorebi は
-            // apply backend の rebase（rebasing マーカー）を Rebase として扱い、利用者の状態を消さないよう削除しない。
-            InProgressContext = new AmInProgress(_repo);
-        else if (File.Exists(Path.Combine(_repo.GitDir, "REVERT_HEAD")))
-            InProgressContext = new RevertInProgress(_repo);
-        else if (File.Exists(Path.Combine(_repo.GitDir, "MERGE_HEAD")))
-            InProgressContext = new MergeInProgress(_repo);
-        else
-            InProgressContext = null;
+        // 判定中に例外が出ていた場合は、従来と同じくここ（代入前）で投げる
+        detected.Error?.Throw();
+        InProgressContext = detected.Context;
 
         // 状態が変わっていなくて既にメッセージがある場合はスキップ
         if (_inProgressContext is not null && _inProgressContext.GetType() == oldType && !string.IsNullOrEmpty(_commitMessage))
