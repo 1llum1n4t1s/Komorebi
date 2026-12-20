@@ -26,6 +26,8 @@
     <NoWarn>$(NoWarn);IL3053</NoWarn>
     <!-- LibraryImport source generator が marshalling stub に unsafe コードを生成するため必要 (ユーザーコードに unsafe を許可するわけではない) -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Directory.Build.props の GenerateDocumentationFile は IDE0005 の判定用。実行時に参照しない Komorebi.xml (約 1.8MB) を publish に含めない -->
+    <PublishDocumentationFile>false</PublishDocumentationFile>
 
     <Product>Komorebi</Product>
     <Description>OpenSource GIT client</Description>
@@ -86,17 +88,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="Azure.AI.OpenAI" Version="2.9.0-beta.1" />
     <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- App.Debug.cs（ファイル全体が #if DEBUG）だけが使うため、DiagnosticsSupport と同じく Debug 構成のみ参照する -->
-    <PackageReference Include="CRDebugger.Avalonia" Version="1.0.38" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="CRDebugger.Avalonia" Version="1.0.40" Condition="'$(Configuration)' == 'Debug'" />
     <!-- Avalonia 12 対応は 2.1 系から。2.0 系は削除済みの Gestures.PinchEvent を参照する。 -->
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
