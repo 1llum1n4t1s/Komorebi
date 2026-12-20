@@ -61,7 +61,7 @@ public partial class WelcomeToolbar : UserControl
     /// </summary>
     private void UpdateWorkspaceDisplay()
     {
-        App.ApplyWorkspaceDisplay(WorkspaceDot, WorkspaceName);
+        ToolbarMenus.ApplyWorkspaceDisplay(WorkspaceDot, WorkspaceName);
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public partial class WelcomeToolbar : UserControl
     private void OpenWorkspaceMenu(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn)
-            App.OpenWorkspaceMenu(btn, PlacementMode.BottomEdgeAlignedRight, UpdateWorkspaceDisplay);
+            ToolbarMenus.OpenWorkspaceMenu(btn, PlacementMode.BottomEdgeAlignedRight, UpdateWorkspaceDisplay);
 
         e.Handled = true;
     }
@@ -103,8 +103,8 @@ public partial class WelcomeToolbar : UserControl
         };
         menu.Items.Add(prefs);
 
-        // アプリ全体の項目は Repository のオーバーフローメニューと共通（App.AddGlobalOverflowMenuItems）
-        App.AddGlobalOverflowMenuItems(menu.Items);
+        // アプリ全体の項目は Repository のオーバーフローメニューと共通（ToolbarMenus.AddGlobalOverflowMenuItems）
+        ToolbarMenus.AddGlobalOverflowMenuItems(menu.Items);
 
         menu.Open(btn);
         e.Handled = true;
