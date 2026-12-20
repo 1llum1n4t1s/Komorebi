@@ -10,7 +10,7 @@
 
 ## ローカル実行
 
-配信しない検証（`-SkipUpload`）専用で、CI と重ねて配信しない（同じ版の二重配信になる）。事前に Sigilune のクラウドログインを確認し、失敗時は `sigilune status` で登録を確認するよう案内し、ログインを自動再試行しない。
+配信しない検証（`-SkipUpload`）専用で、CI と重ねて配信しない（同じ版の二重配信になる）。スクリプトはグローバルの `vpk` を最新安定版へ入れ替えるため、`-SkipUpload` でも手元の版が変わる。事前に Sigilune のクラウドログインを確認し、失敗時は `sigilune status` で登録を確認するよう案内し、ログインを自動再試行しない。
 
 ```powershell
 $sigilune = if ($env:SIGILUNE_EXE) { $env:SIGILUNE_EXE } else { Join-Path $env:USERPROFILE '.local\Sigilune\bin\sigilune.exe' }

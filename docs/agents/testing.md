@@ -9,7 +9,7 @@ bun build/scripts/localization-check.js   # CI で強制
 
 ローカライズ用依存は `build/scripts` で `bun install --frozen-lockfile --ignore-scripts` を実行する（`packageManager` の Bun を使い、Node.js・pnpm は不要）。ローカライズ CLI は全 XML の読込・解析・生成が成功するまで書き込まないが、書込中の障害までは復旧しない。`localization-check.yml` は `contents: read` で検証し、main への push 時の自動コミットは `contents: write` の `localization-update.yml` が担う。
 
-Bun・NuGet 等の更新は Dependabot（Bun の minor/patch は集約、major は個別。日程は [dependabot.yml](../../.github/dependabot.yml)）で行い、検証は `dependency-validation.yml` が担う。
+Bun・NuGet 等の更新は Dependabot（Bun の minor/patch は集約、major は個別。日程は [dependabot.yml](../../.github/dependabot.yml)）で行い、検証は `dependency-validation.yml` が担う。検証済みの PR は `dependabot-auto-merge.yml` が自動マージする。依存の固定・差し替え・信頼範囲を変える差分（`package.json` の `overrides`・`resolutions`・`patchedDependencies`・`trustedDependencies`・`workspaces`、`patches/`）は CI の成功だけでは安全と判断できないため、人手で確認してマージする。
 
 slnx 外の E2E プロジェクトは変更対象ごとに実行する。対応表と成果物の扱いは [e2e-verification.md](e2e-verification.md) を参照する。
 

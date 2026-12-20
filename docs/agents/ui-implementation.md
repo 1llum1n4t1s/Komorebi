@@ -14,6 +14,9 @@
 ### Alert Dialog for Modal-Context Errors
 
 既に開いているモーダル内のエラーは親画面のバナーに隠れるため `App.RaiseException` でなく `await new Alert().ShowAsync(this, message, isError: true)` を使う。実装・タイトルのローカライズ・長文表示は [Alert.axaml](../../src/Views/Alert.axaml) と code-behind を参照する。
+### 独立ダイアログの枠
+
+確認・通知・短い入力の独立ダイアログは、`ChromelessWindow` の直下に [DialogChrome](../../src/Views/DialogChrome.axaml) を置き、ボタンは `DialogChrome.Actions` に入れる。タイトルバーと OS 別の枠を共通化し、アクリルが描画されない環境（リモートデスクトップ・透過効果オフ）で不透明にする処理を各ダイアログに重複させないため。
 ### Window State Persistence Pattern
 
 `FileHistories`・`Blame` は `ViewModels.LayoutInfo` に幅・高さ・位置・状態を保存する。constructor では寸法だけ復元し、`App.ShowWindow` の中央配置を初回・画面切断時の fallback にする。`OnOpened` で `TryRestoreWindowPosition` が接続中画面内と判定した位置と最大化状態を復元してから `PositionChanged` を購読する。サイズ・位置は Normal 時のみ、状態は Minimized 以外を保存する。中央表示から復元位置への一瞬の移動は許容する。
