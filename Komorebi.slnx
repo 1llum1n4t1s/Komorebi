@@ -67,7 +67,7 @@
 		<File Path="global.json"/>
 		<File Path="LICENSE"/>
 		<File Path="README.md"/>
-		<File Path="THIRD-PARTY-LICENSES.md"/>
-		<File Path="TRANSLATION.md"/>
+		<File Path="docs/THIRD-PARTY-LICENSES.md"/>
+		<File Path="docs/TRANSLATION.md"/>
 	</Folder>
 </Solution>

@@ -8,6 +8,7 @@
 | API キー保存、IPC のロック・転送・復旧 | `dotnet run --project tests/Recovery.E2E/Recovery.E2E.csproj -c Release -p:DisableAOT=true` | [README](../../tests/Recovery.E2E/README.md) |
 | 画像差分、View 再利用、Fetch/Pull/Push の入力、About | `dotnet run --project tests/UIWorkflow.E2E/UIWorkflow.E2E.csproj -- 'C:\Program Files\Git\cmd\git.exe'` | [README](../../tests/UIWorkflow.E2E/README.md) |
 | ローカライズ検証 CLI の失敗時終了 | `bun tests/Localization.E2E/Run.mjs` | 読込失敗時の exit 1 と書込抑止を本番と同じ Bun CLI で検証。`--bun <実行ファイル>`・`--artifacts <絶対パス>` で指定可 |
+| R2 転送プロトコル（`scripts/R2Transfer.Core.cs`・`scripts/R2*.ps1`・`tests/R2Transfer`） | `pwsh tests/R2Transfer/Run.ps1 -WorkRoot <未使用の絶対パス>` | オフラインで動く。`WorkRoot` は存在しない絶対パスで、リンクを含む親は不可。`ci.yml`・`dependency-validation.yml` でも実行される。配信仕様は [r2-distribution.md](r2-distribution.md) |
 
 ローカライズ E2E ハーネスを変えたら `bun test tests/Localization.E2E/Run.test.mjs` も実行する（`localization-update.yml` やそのスクリプトを変えたら `bash tests/Localization.E2E/Workflow.test.sh <一時ディレクトリ>` も）。成果物の親ディレクトリは `KOMOREBI_LOCALIZATION_ARTIFACTS` で指定でき、既定は `tests/CloneLongPaths.E2E/bin/localization-artifacts/<実行ID>/`。
 

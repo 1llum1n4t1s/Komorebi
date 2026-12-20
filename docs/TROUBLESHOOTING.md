@@ -32,8 +32,7 @@ Windows の旧ログは起動時に新しい保存先へ移します。同名ロ
    - **Server** URL が `https://` で始まっているか
 2. ログに `AI commit message generation failed` がある場合、HTTP ステータスを確認
 3. API key が暗号化できない場合の復旧:
-   - `%APPDATA%\Komorebi\ai-api-key.key` を削除すると次回起動時に新規鍵生成 → preference.json 内の暗号化済み API key は復号できなくなるので **再入力が必要**（ポータブルモードでは `data` 配下）
-   - 念のため `ai-api-key.key.bak` (1 世代前) があれば復元を試みる
+   - `%APPDATA%\Komorebi\ai-api-key.key` を削除すると次回起動時に新規鍵生成 → preference.json 内の暗号化済み API key は復号できなくなるので **再入力が必要**（ポータブルモードでは `data` 配下）。鍵ファイルのバックアップは作られないため、再入力で復旧する
 
 ### C. Komorebi が起動しなくなった
 
@@ -82,6 +81,7 @@ Windows の旧ログは起動時に新しい保存先へ移します。同名ロ
 ## 関連ドキュメント
 
 - [`docs/UPSTREAM-SYNC.md`](UPSTREAM-SYNC.md) — upstream (SourceGit) からの cherry-pick 戦略
-- [`docs/TRANSLATION.md`](TRANSLATION.md) — 翻訳追加手順
+- [`docs/TRANSLATION.md`](TRANSLATION.md) — 各ロケールの翻訳状況（CI が生成）。翻訳の追加・検証手順は [`docs/agents/ui-implementation.md`](agents/ui-implementation.md) の Localization を参照
 - [`docs/design-notes/logging-migration.md`](design-notes/logging-migration.md) — ログ・観測性の設計ノート
-- [`AGENTS.md`](../AGENTS.md) — 開発者向けプロジェクトガイド (Common Pitfalls など)
+- [`docs/PITFALLS.md`](PITFALLS.md) — Common Pitfalls（落とし穴の一覧）
+- [`AGENTS.md`](../AGENTS.md) — 開発者向けプロジェクトガイド

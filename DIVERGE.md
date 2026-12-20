@@ -1,7 +1,7 @@
 # DIVERGE.md — Komorebi と Upstream SourceGit との意図的乖離
 
 このドキュメントは、Komorebi が Upstream `sourcegit-scm/sourcegit` と意図的に乖離している箇所を一覧化する。
-cherry-pick による上流追従戦略 (`Upstream-Faithful Policy`、[AGENTS.md](AGENTS.md) 参照) を維持する上で、
+cherry-pick による上流追従戦略（上流の定期 cherry-pick を維持し、Komorebi 固有設計は保持する。[AGENTS.md](AGENTS.md) の「常に守る規約」参照）を維持する上で、
 3-way merge 衝突発生時にどちらを優先するかの判断材料として使う。
 
 毎回のレビューや cherry-pick バッチで参照すること。新しい意図的乖離が発生したらこのファイルを更新する。
@@ -70,13 +70,16 @@ cherry-pick による上流追従戦略 (`Upstream-Faithful Policy`、[AGENTS.md
 | `RepositorySettings.Get` の元ハッシュ | `Task.Run` で後から計算 | **読込時に同期確定 + 破損 JSON の警告ログ** | 読込直後の変更が保存されなくなる競合の解消 |
 | `BinaryFileViewer` の一時ファイル削除 | `finally` で無保護に削除してから `IsLoading=false` | **`IsLoading=false` を先に確定し、削除失敗は握ってログ** | 削除例外で読込中表示が残る不具合の解消 |
 | アイコンだけのボタン | `ToolTip.Tip` のみ | **`AutomationProperties.Name` を同じ文言で付与** | Avalonia は ToolTip からアクセシブル名を導出しないため |
+| `WorkingCopy.UpdateInProgressState`（進行中操作の判定） | UI スレッド上で判定とメッセージ読み込みを 1 メソッドで実行 | **`DetectInProgressContext` を背景スレッドで実行し、`ApplyInProgressState` が UI スレッドで反映・メッセージ自動入力** | `InProgress` コンストラクタが同期で git を 1〜3 回起動し、UI スレッドを塞いでいたため。上流の `UpdateInProgressState` に追従するときは両メソッドへ振り分ける |
+| `IssueTracker` の URL テンプレート展開 | `$1`, `$2`… を順に `Replace`（展開済みの値も再走査） | **`ExpandTemplate` が 1 パスで展開し、展開済みの値は再走査しない** | グループ値に `$2` などを含むと後続の置換で再展開される不具合の解消。`$10` は短い番号から試す・不成立や範囲外は残す互換は維持 |
+| `RepositorySettings` のキャッシュと保存 | 単純な `Dictionary`、`Save()` は例外を握りつぶす | **フルパス単位の参照カウント（最後のタブを閉じたときだけ破棄）、`SaveAsync` は例外を呼び出し元へ伝える** | worktree とメインが同じ設定ファイルを共有するため、片方を閉じると他方の設定が失われる問題と、保存失敗が利用者に伝わらない問題の解消（`RepositoryConfigure` の既存 catch が通知） |
 
 ## 8. CI / サプライチェーン保護
 
 | 領域 | Upstream | Komorebi | 理由 |
 |---|---|---|---|
 | Actions 参照 | `actions/*@vN` 浮動タグ | **SHA ピン止め + Dependabot** | タグ付け替え攻撃対策 |
-| RestoreLockedMode | `$(ContinuousIntegrationBuild)` で実質無効 | 同左を維持（lockfile 生成のみ強制） | **AOT + multi-RID 展開** で transitive deps (`Microsoft.DotNet.ILCompiler` / `Microsoft.NET.ILLink.Tasks`) が lockfile と整合せず NU1004 で落ちる。v1.0.73 で `$(CI)` 化を試みたが構造的に両立困難と判明し revert。`packages.lock.json` 生成は維持されるため、リパッケージ攻撃の基本検知 (lockfile diff) は機能する。完全な locked mode が必要なら AOT を捨てるか multi-RID lockfile を CI で生成するパイプライン拡張が必要 |
+| RestoreLockedMode | `$(ContinuousIntegrationBuild)` で実質無効 | **CI・リリースが `-p:RestoreLockedMode=true` を明示して lockfile を厳密に検証**（`ci.yml`・`dependency-validation.yml`・`build.yml`・`scripts/release-local.ps1`） | AOT + multi-RID 展開で transitive deps (`Microsoft.DotNet.ILCompiler` / `Microsoft.NET.ILLink.Tasks`) が単一 lockfile と整合せず NU1004 になっていたため、`Directory.Build.targets` が構成・AOT・RID ごとに lockfile を分ける（`packages.lock.json` は Debug の正本、`packages.Release.lock.json`、`packages.Release.<rid>.lock.json` など）。運用は [docs/agents/build-and-lockfiles.md](docs/agents/build-and-lockfiles.md) を参照。`Directory.Build.props` の `ContinuousIntegrationBuild` 条件行は、その環境で同じ固定復元を既定にする補助 |
 | homebrew-notify | `release: published` で tap へ通知 | **workflow ごと削除** | Release/タグを作らない R2 単独配信のため一度も起動しない死んだ workflow だった |
 
 ---
