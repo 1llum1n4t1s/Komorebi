@@ -144,7 +144,7 @@ public partial class BranchSelector : UserControl
         if (change.Property == BranchesProperty || change.Property == SearchFilterProperty)
         {
             var branches = Branches;
-            var filter = SearchFilter;
+            var filter = SearchFilter?.Trim();
             if (branches is not { Count: > 0 })
             {
                 SetCurrentValue(VisibleBranchesProperty, []);
@@ -161,7 +161,7 @@ public partial class BranchSelector : UserControl
 
                 foreach (var b in Branches)
                 {
-                    if (b.FriendlyName.Contains(SearchFilter, StringComparison.OrdinalIgnoreCase))
+                    if (b.FriendlyName.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     {
                         visible.Add(b);
                         if (!keepSelection)

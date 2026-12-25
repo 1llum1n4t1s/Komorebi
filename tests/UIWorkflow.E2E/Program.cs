@@ -7,6 +7,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -130,6 +131,138 @@ Check("first-setup-empty-path-validation-in-all-locales", () =>
     finally
     {
         Komorebi.App.SetLocale("en_US");
+    }
+});
+Check("text-trim-multiline-enter-and-menu-paste", () =>
+{
+    var multiline = new TextBox { AcceptsReturn = true };
+    TextBoxTrim.SetIsEnabled(multiline, true);
+    var single = new TextBox();
+    var host = new Window { Width = 300, Height = 200, Content = new StackPanel { Children = { multiline, single } } };
+    try
+    {
+        host.Show();
+        multiline.Focus();
+        host.KeyTextInput("message");
+        host.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Pump();
+        Require(multiline.Text!.EndsWith('\n'), $"Enter lost the newline: '{multiline.Text}'.");
+
+        // コンテキストメニューの貼り付けは、未フォーカスの欄にも Paste() を呼ぶ。
+        var clipboard = host.Clipboard!.SetTextAsync("  pasted  ");
+        Until(() => clipboard.IsCompleted);
+        single.Paste();
+        Until(() => !string.IsNullOrEmpty(single.Text));
+        multiline.Focus();
+        Pump();
+        Require(single.Text == "pasted", $"Menu paste was not trimmed: '{single.Text}'.");
+    }
+    finally
+    {
+        host.Close();
+    }
+});
+Check("text-trim-while-another-box-menu-is-open", () =>
+{
+    var pasted = new TextBox();
+    var other = new TextBox();
+    // ヘッドレスはネイティブのポップアップを作れないので、OverlayLayer を用意する。
+    var layers = new Avalonia.Controls.Primitives.VisualLayerManager
+    {
+        EnableOverlayLayer = true,
+        Child = new StackPanel { Children = { pasted, other } },
+    };
+    typeof(Avalonia.Controls.Primitives.VisualLayerManager)
+        .GetProperty("EnablePopupOverlayLayer", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(layers, true);
+    var host = new Window { Width = 300, Height = 200, Content = layers };
+    try
+    {
+        host.Show();
+        pasted.Focus();
+        host.KeyTextInput("value  ");
+        // TextBox のメニューはスタイルで共有される 1 個なので、別の欄で開いても IsOpen になる。
+        var menu = other.ContextFlyout!;
+        Require(ReferenceEquals(menu, pasted.ContextFlyout), "The context menu is no longer shared.");
+        menu.ShowAt(other);
+        Pump();
+        Require(menu.IsOpen, "Trimming the box being left closed the other box's menu.");
+        var clipboard = host.Clipboard!.SetTextAsync("  other  ");
+        Until(() => clipboard.IsCompleted);
+        other.Paste();
+        Until(() => !string.IsNullOrEmpty(other.Text));
+        menu.Hide();
+        Pump();
+        Require(pasted.Text == "value", $"The box left while another menu was open was not trimmed: '{pasted.Text}'.");
+        pasted.Focus();
+        Pump();
+        Require(other.Text == "other", $"Menu paste was not trimmed: '{other.Text}'.");
+    }
+    finally
+    {
+        host.Close();
+    }
+});
+Check("text-trim-skips-window-switch", () =>
+{
+    var box = new TextBox();
+    var first = new Window { Width = 300, Height = 100, Content = box };
+    var lost = false;
+    box.LostFocus += (_, _) => lost = true;
+    try
+    {
+        first.Show();
+        first.Activate();
+        box.Focus();
+        first.KeyTextInput("draft ");
+        // ヘッドレスはウィンドウ切替を通知しないので、OS からの通知（非アクティブ化とフォーカス喪失）を直接呼ぶ。
+        var platform = typeof(TopLevel).GetProperty("PlatformImpl", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(first)!;
+        foreach (var name in new[] { "Deactivated", "LostFocus" })
+            ((Action?)platform.GetType().GetProperty(name)!.GetValue(platform))?.Invoke();
+        Pump();
+        Require(lost && !first.IsActive, $"Window switch was not reproduced: lost={lost}, active={first.IsActive}.");
+        Require(box.Text == "draft ", $"Window switch trimmed the draft: '{box.Text}'.");
+
+        first.Activate();
+        box.Focus();
+        first.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Require(box.Text == "draft", $"Enter after returning did not trim: '{box.Text}'.");
+    }
+    finally
+    {
+        first.Close();
+    }
+});
+Check("text-trim-before-popup-enter-hotkey", () =>
+{
+    var repo = MakeRepository("trim-hotkey");
+    var action = new CustomAction { Name = "trim", Executable = git, Arguments = "--version" };
+    action.Controls.Add(new CustomActionControl { Type = CustomActionControlType.TextBox, Label = "value" });
+    var page = new LauncherPage(new RepositoryNode { Id = repo.FullPath, Name = "trim" }, repo);
+    var popup = new Komorebi.ViewModels.ExecuteCustomAction(repo, action, null!);
+    var parameter = (CustomActionControlTextBox)popup.ControlParameters[0];
+    string? executed = null;
+    popup.PropertyChanged += (_, e) =>
+    {
+        if (e.PropertyName == nameof(popup.InProgress) && popup.InProgress)
+            executed = parameter.Text;
+    };
+    var view = new Komorebi.Views.LauncherPage { DataContext = page };
+    var host = new Window { Width = 1050, Height = 700, Content = view };
+    try
+    {
+        host.Show();
+        page.Popup = popup;
+        Pump();
+        var input = view.GetVisualDescendants().OfType<TextBox>().Single(x => ReferenceEquals(x.DataContext, parameter));
+        input.Focus();
+        host.KeyTextInput("  value  ");
+        host.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Until(() => executed is not null);
+        Require(executed == "value", $"Enter executed an untrimmed value: '{executed}'.");
+    }
+    finally
+    {
+        host.Close();
     }
 });
 Check("deleted-image-through-git-diff-and-ui-apply", () =>

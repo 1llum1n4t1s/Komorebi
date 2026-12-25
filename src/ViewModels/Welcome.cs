@@ -71,8 +71,9 @@ public class Welcome : ObservableObject
         else
         {
             // フィルタあり: 検索条件に基づいて可視性を設定
+            var term = _searchFilter.Trim();
             foreach (var node in Preferences.Instance.RepositoryNodes)
-                SetVisibilityBySearch(node);
+                SetVisibilityBySearch(node, term);
         }
 
         List<RepositoryNode> rows = [];
@@ -402,12 +403,12 @@ public class Welcome : ObservableObject
     /// 検索フィルタに基づいてノードの可視性を再帰的に設定する。
     /// グループノードは名前一致またはサブノードの可視性で判定する。
     /// </summary>
-    private void SetVisibilityBySearch(RepositoryNode node)
+    private static void SetVisibilityBySearch(RepositoryNode node, string term)
     {
         if (!node.IsRepository)
         {
             // グループ名が検索条件に一致する場合は配下を全表示
-            if (node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+            if (node.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
             {
                 node.IsVisible = true;
                 foreach (var subNode in node.SubNodes)
@@ -419,7 +420,7 @@ public class Welcome : ObservableObject
                 bool hasVisibleSubNode = false;
                 foreach (var subNode in node.SubNodes)
                 {
-                    SetVisibilityBySearch(subNode);
+                    SetVisibilityBySearch(subNode, term);
                     hasVisibleSubNode |= subNode.IsVisible;
                 }
                 node.IsVisible = hasVisibleSubNode;
@@ -428,8 +429,8 @@ public class Welcome : ObservableObject
         else
         {
             // リポジトリノードは名前またはIDで検索
-            node.IsVisible = node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
-                node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase);
+            node.IsVisible = node.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                node.Id.Contains(term, StringComparison.OrdinalIgnoreCase);
         }
     }
 

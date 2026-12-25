@@ -162,6 +162,7 @@
               <TextBox Margin="0,4,0,0"
                        CornerRadius="3"
                        Height="28"
+                       v:TextBoxTrim.IsEnabled="False"
                        Text="{Binding StringValue, Mode=TwoWay}">
                 <TextBox.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -203,6 +204,7 @@
               <TextBox Margin="0,4,0,0"
                        CornerRadius="3"
                        Height="28"
+                       v:TextBoxTrim.IsEnabled="False"
                        Text="{Binding StringFormatter, Mode=TwoWay}"
                        IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:CustomActionControlType.TextBox}}"/>
               <TextBlock Margin="0,2,0,0"

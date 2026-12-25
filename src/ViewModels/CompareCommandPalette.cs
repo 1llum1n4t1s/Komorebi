@@ -94,12 +94,13 @@ public class CompareCommandPalette : ICommandPalette
         List<object> refs = [];
 
         // フィルタに一致するブランチを追加する（基準オブジェクトは除外）
+        var filter = _filter?.Trim();
         foreach (var b in _repo.Branches)
         {
             if (b == _basedOn)
                 continue;
 
-            if (string.IsNullOrEmpty(_filter) || b.FriendlyName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(filter) || b.FriendlyName.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 refs.Add(b);
         }
 
@@ -109,7 +110,7 @@ public class CompareCommandPalette : ICommandPalette
             if (t == _basedOn)
                 continue;
 
-            if (string.IsNullOrEmpty(_filter) || t.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(filter) || t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 refs.Add(t);
         }
 

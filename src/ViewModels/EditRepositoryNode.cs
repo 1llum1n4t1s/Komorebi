@@ -83,6 +83,13 @@ public class EditRepositoryNode : Popup
             Bookmarks.Add(i);
     }
 
+    protected override void TrimInputs()
+    {
+        // 未編集の名前（実在のフォルダ名のことがある）は変えない。
+        if (Name != _node.Name)
+            Name = Name?.Trim();
+    }
+
     /// <summary>
     /// ノード編集を実行する確認アクション。
     /// 名前変更時はソート順を再計算する。

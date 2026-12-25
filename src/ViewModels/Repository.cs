@@ -616,8 +616,8 @@ public class Repository : ObservableObject, Models.IRepository
                 continue;
             }
 
-            if (!string.IsNullOrEmpty(_filter) &&
-                !branch.FullName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(_filter) &&
+                !branch.FullName.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase))
                 continue;
 
             nodes.Add(BranchTreeNode.Create(branch.Name, branch.FullName, branch, branch.CommitterDate));
@@ -2322,7 +2322,8 @@ public class Repository : ObservableObject, Models.IRepository
     private BranchTreeNode.Builder BuildBranchTree(List<Models.Branch> branches, List<Models.Remote> remotes, bool forceExpanded = false)
     {
         var builder = new BranchTreeNode.Builder(_uiStates.LocalBranchSortMode, _uiStates.RemoteBranchSortMode);
-        if (string.IsNullOrEmpty(_filter))
+        var filter = _filter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             if (!forceExpanded)
                 builder.SetExpandedNodes(_uiStates.ExpandedBranchNodesInSideBar);
@@ -2340,7 +2341,7 @@ public class Repository : ObservableObject, Models.IRepository
             List<Models.Branch> visibles = [];
             foreach (var b in branches)
             {
-                if (b.FullName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (b.FullName.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visibles.Add(b);
             }
 
@@ -2370,7 +2371,8 @@ public class Repository : ObservableObject, Models.IRepository
         }
 
         List<Models.Tag> visible = [];
-        if (string.IsNullOrEmpty(_filter))
+        var filter = _filter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             visible.AddRange(_tags);
         }
@@ -2378,7 +2380,7 @@ public class Repository : ObservableObject, Models.IRepository
         {
             foreach (var t in _tags)
             {
-                if (t.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(t);
             }
         }
@@ -2409,7 +2411,8 @@ public class Repository : ObservableObject, Models.IRepository
     private object BuildVisibleSubmodules()
     {
         List<Models.Submodule> visible = [];
-        if (string.IsNullOrEmpty(_filter))
+        var filter = _filter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             visible.AddRange(_submodules);
         }
@@ -2417,7 +2420,7 @@ public class Repository : ObservableObject, Models.IRepository
         {
             foreach (var s in _submodules)
             {
-                if (s.Path.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (s.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(s);
             }
         }

@@ -11,6 +11,7 @@
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
     <TextBox Grid.Row="0"
              x:Name="FilterTextBox"
+             v:TextBoxTrim.IsEnabled="False"
              Height="24"
              Margin="4,8,4,0"
              BorderThickness="1"

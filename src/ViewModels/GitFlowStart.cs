@@ -91,6 +91,11 @@ public class GitFlowStart : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Name = Name?.Trim();
+    }
+
     /// <summary>
     /// 確認ボタン押下時の処理。Git Flowのstartコマンドを実行する。
     /// </summary>

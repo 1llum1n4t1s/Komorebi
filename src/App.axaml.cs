@@ -937,6 +937,7 @@ public partial class App : Application
     {
         Models.StartupDiagnostics.MarkStage(Models.StartupStage.AppInitialize);
         AvaloniaXamlLoader.Load(this);
+        Views.TextBoxTrim.Register();
 
         // 設定変更時に自動保存するハンドラを登録する。
         // Initialize() は通常 1 回のみ呼ばれるが、万一多重呼び出しされた場合に Save() が N 重発火して

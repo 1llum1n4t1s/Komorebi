@@ -97,6 +97,8 @@ public class SSHKeyGenerator : ObservableValidator
     public async Task<Models.SSHKeyPair> RunAsync()
     {
         ErrorMessage = string.Empty;
+        Name = Name?.Trim();
+        Email = Email?.Trim();
         ValidateAllProperties();
         if (HasErrors)
             return null;

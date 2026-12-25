@@ -36,9 +36,10 @@ public partial class Apply : UserControl
             FileTypeFilter = [new FilePickerFileType("Patch File") { Patterns = ["*.patch", "*.diff"] }]
         };
 
+        var popup = (ViewModels.Popup)DataContext!;
         var selected = await topLevel.StorageProvider.OpenFilePickerAsync(options);
         if (selected.Count == 1)
-            TxtPatchFile.Text = selected[0].Path.LocalPath;
+            TxtPatchFile.Text = popup.KeepPath(selected[0].Path.LocalPath);
 
         e.Handled = true;
     }
@@ -61,7 +62,7 @@ public partial class Apply : UserControl
         if (!TryGetDroppedPatchFile(e, out var file))
             return;
 
-        TxtPatchFile.Text = file;
+        TxtPatchFile.Text = ((ViewModels.Popup)DataContext!).KeepPath(file);
         e.Handled = true;
     }
 

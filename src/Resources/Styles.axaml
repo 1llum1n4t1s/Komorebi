@@ -1560,6 +1560,7 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal">
               <TextBox PlaceholderText="{DynamicResource Text.TextSearch.Placeholder}"
                        Name="PART_searchTextBox"
+                       v:TextBoxTrim.IsEnabled="False"
                        Width="265" Height="28"
                        Margin="0,0,0,0"
                        CornerRadius="3"

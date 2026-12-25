@@ -200,6 +200,12 @@ public class AddWorktree : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Path = TrimPath(Path);
+        SelectedBranch = SelectedBranch?.Trim();
+    }
+
     /// <summary>
     /// 確定処理。git worktree addコマンドでワークツリーを追加する。
     /// </summary>

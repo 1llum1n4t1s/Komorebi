@@ -105,6 +105,11 @@ public class ScanRepositories : Popup
         }
     }
 
+    protected override void TrimInputs()
+    {
+        CustomDir = TrimPath(CustomDir);
+    }
+
     /// <summary>
     /// スキャン操作を実行する。選択またはカスタム指定されたディレクトリを再帰的に探索する。
     /// </summary>

@@ -39,6 +39,13 @@ public class MoveSubmodule : Popup
         Submodule = submodule;
     }
 
+    protected override void TrimInputs()
+    {
+        // 未編集の現在のパスは変えない。
+        if (MoveTo != Submodule.Path)
+            MoveTo = MoveTo?.Trim() ?? string.Empty;
+    }
+
     /// <summary>
     /// サブモジュールの移動を実行する。
     /// パスが変更されていない場合は何もせず成功を返す。

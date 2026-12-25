@@ -31,6 +31,11 @@ public class LFSTrackCustomPattern : Popup
         _repo = repo;
     }
 
+    protected override void TrimInputs()
+    {
+        Pattern = Pattern?.Trim();
+    }
+
     /// <summary>確認ボタン押下時の処理。LFS trackコマンドを実行する。</summary>
     public override async Task<bool> Sure()
     {

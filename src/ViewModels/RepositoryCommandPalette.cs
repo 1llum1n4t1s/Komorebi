@@ -135,7 +135,8 @@ public class RepositoryCommandPalette : ICommandPalette
     /// </summary>
     private void UpdateVisible()
     {
-        if (string.IsNullOrEmpty(_filter))
+        var filter = _filter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             VisibleCmds = _cmds;
         }
@@ -146,8 +147,8 @@ public class RepositoryCommandPalette : ICommandPalette
             // ラベルまたはキーワードにフィルタ文字列を含むコマンドを収集
             foreach (var cmd in _cmds)
             {
-                if (cmd.Label.Contains(_filter, StringComparison.OrdinalIgnoreCase) ||
-                    cmd.Keyword.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (cmd.Label.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                    cmd.Keyword.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(cmd);
             }
 

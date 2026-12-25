@@ -31,6 +31,11 @@ public class CreateGroup : Popup
         _parent = parent;
     }
 
+    protected override void TrimInputs()
+    {
+        Name = Name?.Trim();
+    }
+
     /// <summary>
     /// 確定処理。新しいグループノードを設定に追加する。
     /// </summary>

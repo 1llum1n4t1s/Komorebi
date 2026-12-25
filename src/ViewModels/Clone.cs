@@ -159,6 +159,8 @@ public class Clone : Popup
         if (string.IsNullOrEmpty(ParentFolder))
             _parentFolder = Preferences.Instance.GitDefaultCloneDir;
         _defaultCloneDir = _parentFolder;
+        // 設定から引き継いだ実在の名前は、trim で変えない。
+        KeepPath(_defaultCloneDir);
 
         // クリップボードからURLを検出する
         // クリップボードアクセスはUIスレッドが必須のためDispatcher経由で実行する
@@ -166,7 +168,7 @@ public class Clone : Popup
         {
             try
             {
-                var text = await App.GetClipboardTextAsync();
+                var text = (await App.GetClipboardTextAsync())?.Trim();
                 if (string.IsNullOrWhiteSpace(Remote) && Models.Remote.IsValidURL(text))
                     Remote = text;
             }
@@ -220,6 +222,14 @@ public class Clone : Popup
         }
 
         return ValidationResult.Success;
+    }
+
+    protected override void TrimInputs()
+    {
+        Remote = Remote?.Trim();
+        Local = Local?.Trim();
+        ExtraArgs = ExtraArgs?.Trim();
+        ParentFolder = TrimPath(ParentFolder);
     }
 
     /// <summary>

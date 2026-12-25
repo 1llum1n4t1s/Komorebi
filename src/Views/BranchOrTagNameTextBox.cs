@@ -69,7 +69,8 @@ public class BranchOrTagNameTextBox : TextBox
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard is not null)
             {
-                var text = await clipboard.TryGetTextAsync();
+                // 前後の空白は貼り付けの混入なので、'-' に置き換える前に落とす。
+                var text = (await clipboard.TryGetTextAsync())?.Trim();
                 if (!string.IsNullOrEmpty(text))
                     OnTextInput(new TextInputEventArgs() { Text = text });
             }

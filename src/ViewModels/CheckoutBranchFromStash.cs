@@ -71,6 +71,11 @@ public class CheckoutBranchFromStash : Popup
         return new ValidationResult(ValidationMessages.ContextInvalid);
     }
 
+    protected override void TrimInputs()
+    {
+        BranchName = BranchName?.Trim();
+    }
+
     /// <summary>
     /// git stash branch を実行してブランチを作成する。
     /// 成功時はブランチ/スタッシュ/ワーキングコピーの再読込をマーク、失敗時は false を返してダイアログを残す。

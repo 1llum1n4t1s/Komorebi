@@ -50,6 +50,10 @@ public partial class LauncherPage : UserControl
             }
         }
 
+        // HotKey は欄の KeyDown より先に動くので、実行前に入力中の値を確定する。
+        if (TopLevel.GetTopLevel(this) is { } topLevel)
+            TextBoxTrim.CommitPending(topLevel);
+
         if (DataContext is ViewModels.LauncherPage page)
             await page.ProcessPopupAsync();
 
@@ -61,6 +65,9 @@ public partial class LauncherPage : UserControl
     /// </summary>
     private async void OnPopupSure(object _, RoutedEventArgs e)
     {
+        if (TopLevel.GetTopLevel(this) is { } topLevel)
+            TextBoxTrim.CommitPending(topLevel);
+
         if (DataContext is ViewModels.LauncherPage page)
             await page.ProcessPopupAsync();
 

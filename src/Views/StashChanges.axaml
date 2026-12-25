@@ -48,6 +48,7 @@
                Height="100"
                Margin="0,4,0,0"
                CornerRadius="3"
+               v:TextBoxTrim.IsEnabled="True"
                Text="{Binding Message, Mode=TwoWay}"
                PlaceholderText="{DynamicResource Text.Stash.Message.Placeholder}"
                AcceptsReturn="True"

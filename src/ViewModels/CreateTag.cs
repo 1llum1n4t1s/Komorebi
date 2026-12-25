@@ -117,6 +117,11 @@ public class CreateTag : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        TagName = TagName?.Trim();
+    }
+
     /// <summary>
     /// タグ作成を実行する確認アクション。
     /// 注釈付き/軽量タグの作成後、必要に応じてリモートへプッシュする。

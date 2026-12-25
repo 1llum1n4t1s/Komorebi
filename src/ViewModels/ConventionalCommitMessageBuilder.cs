@@ -108,6 +108,11 @@ public class ConventionalCommitMessageBuilder : ObservableValidator
     [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode")]
     public bool Apply()
     {
+        // 単一行の欄は前後空白を落とす。本文の欄は字下げに意味があるので変えない。
+        Scope = Scope?.Trim();
+        Description = Description?.Trim();
+        ClosedIssue = ClosedIssue?.Trim();
+
         // バリデーションエラーがある場合は適用しない
         if (HasErrors)
             return false;
@@ -131,7 +136,7 @@ public class ConventionalCommitMessageBuilder : ObservableValidator
         }
 
         // 破壊的変更がある場合は「!」を追加する
-        if (!string.IsNullOrEmpty(_breakingChanges))
+        if (!string.IsNullOrWhiteSpace(_breakingChanges))
             builder.Append("!");
         builder.Append(": ");
 
@@ -140,14 +145,14 @@ public class ConventionalCommitMessageBuilder : ObservableValidator
         builder.AppendLine().AppendLine();
 
         // 詳細説明がある場合は追加する
-        if (!string.IsNullOrEmpty(_detail))
+        if (!string.IsNullOrWhiteSpace(_detail))
         {
             builder.Append(_detail);
             builder.AppendLine().AppendLine();
         }
 
         // 破壊的変更の説明がある場合はフッターに追加する
-        if (!string.IsNullOrEmpty(_breakingChanges))
+        if (!string.IsNullOrWhiteSpace(_breakingChanges))
         {
             builder.Append("BREAKING CHANGE: ");
             builder.Append(_breakingChanges);

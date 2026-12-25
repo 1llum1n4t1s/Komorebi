@@ -41,7 +41,7 @@ public partial class ScanRepositories : UserControl
             {
                 var folder = selected[0];
                 var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
-                vm.CustomDir = folderPath;
+                vm.CustomDir = vm.KeepPath(folderPath);
             }
         }
         catch (Exception ex)

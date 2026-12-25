@@ -30,6 +30,7 @@ public partial class Clone : UserControl
         if (toplevel is null)
             return;
 
+        var popup = (ViewModels.Popup)DataContext!;
         try
         {
             var prefilled = TxtParentFolder.Text;
@@ -41,7 +42,7 @@ public partial class Clone : UserControl
             {
                 var folder = selected[0];
                 var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
-                TxtParentFolder.Text = folderPath;
+                TxtParentFolder.Text = popup.KeepPath(folderPath!);
             }
         }
         catch (Exception exception)

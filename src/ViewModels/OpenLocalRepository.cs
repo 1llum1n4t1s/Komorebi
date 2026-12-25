@@ -90,6 +90,11 @@ public class OpenLocalRepository : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        RepoPath = TrimPath(RepoPath);
+    }
+
     /// <summary>
     /// 確定処理。gitリポジトリ（ベア／通常）であればノード登録してタブで開く。
     /// リポジトリでない通常フォルダの場合は Init ダイアログにフォールバックする。

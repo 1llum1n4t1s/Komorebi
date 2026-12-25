@@ -332,7 +332,8 @@ public class StashesPage : ObservableObject, IDisposable
     /// </summary>
     private void RefreshVisible()
     {
-        if (string.IsNullOrEmpty(_searchFilter))
+        var filter = _searchFilter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             VisibleStashes = _stashes;
         }
@@ -341,7 +342,7 @@ public class StashesPage : ObservableObject, IDisposable
             List<Models.Stash> visible = [];
             foreach (var s in _stashes)
             {
-                if (s.Message.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+                if (s.Message.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(s);
             }
 

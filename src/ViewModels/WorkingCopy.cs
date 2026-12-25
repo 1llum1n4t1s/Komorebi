@@ -948,14 +948,15 @@ public class WorkingCopy : ObservableObject, IDisposable
     /// </summary>
     private List<Models.Change> GetVisibleChanges(List<Models.Change> changes)
     {
-        if (string.IsNullOrEmpty(_filter))
+        var filter = _filter?.Trim();
+        if (string.IsNullOrEmpty(filter))
             return changes;
 
         List<Models.Change> visible = [];
 
         foreach (var c in changes)
         {
-            if (c.Path.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 visible.Add(c);
         }
 

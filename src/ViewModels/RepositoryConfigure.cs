@@ -499,7 +499,7 @@ public class RepositoryConfigure : ObservableObject
     private async Task SetIfChangedAsync(string key, string value, string defValue)
     {
         if (value != _cached.GetValueOrDefault(key, defValue))
-            await new Commands.Config(_repo.FullPath).SetAsync(key, value);
+            await new Commands.Config(_repo.FullPath).SetAsync(key, value?.Trim());
     }
 
     /// <summary>選択されたリモートの設定を読み込む。</summary>
@@ -578,6 +578,12 @@ public class RepositoryConfigure : ObservableObject
         var remoteName = remote.Name;
         var remoteCmd = new Commands.Remote(_repo.FullPath);
 
+        // 編集された値だけ前後空白を落とす（読み込んだままの値は書き換えない）。
+        if (name != remoteName)
+            name = name.Trim();
+        if (url != remote.URL)
+            url = url.Trim();
+
         // リモート名の変更
         if (name != remoteName)
         {
@@ -626,6 +632,8 @@ public class RepositoryConfigure : ObservableObject
         // フェッチURLとは独立した pushurl を保持し、禁止指定だけを no_push にする。
         var currentPushUrl = await new Commands.Config(_repo.FullPath).GetAsync($"remote.{remoteName}.pushurl");
         var desiredPushUrl = pushDisabled ? "no_push" : pushUrl;
+        if (desiredPushUrl != currentPushUrl)
+            desiredPushUrl = desiredPushUrl?.Trim();
         if (string.IsNullOrEmpty(desiredPushUrl))
         {
             if (!string.IsNullOrEmpty(currentPushUrl))

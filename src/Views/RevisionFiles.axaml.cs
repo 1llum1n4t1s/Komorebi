@@ -39,7 +39,7 @@ public partial class RevisionFiles : UserControl
 
         if (e.Key == Key.Enter)
         {
-            await FileTree.SetSearchResultAsync(vm.RevisionFileSearchFilter);
+            await FileTree.SetSearchResultAsync(vm.GetRevisionFileSearchTerm());
             e.Handled = true;
         }
         else if (e.Key == Key.Down || e.Key == Key.Up)

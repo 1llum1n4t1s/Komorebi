@@ -71,6 +71,11 @@ public class Archive : Popup
         BasedOn = tag;
     }
 
+    protected override void TrimInputs()
+    {
+        SaveFile = TrimPath(SaveFile);
+    }
+
     /// <summary>
     /// 確定処理。git archiveコマンドを実行してZIPアーカイブを作成する。
     /// </summary>

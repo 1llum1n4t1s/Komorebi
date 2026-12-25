@@ -64,6 +64,11 @@ public class RenameBranch : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Name = Name?.Trim();
+    }
+
     /// <summary>
     /// ブランチのリネームを実行する。
     /// 名前が変更されていない場合は何もせず成功を返す。

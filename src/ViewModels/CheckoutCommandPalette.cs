@@ -88,12 +88,13 @@ public class CheckoutCommandPalette : ICommandPalette
 
         // フィルタに一致するブランチを抽出する（現在のブランチは除外）
         List<Models.Branch> branches = [];
+        var filter = _filter?.Trim();
         foreach (var b in _repo.Branches)
         {
             if (b == current)
                 continue;
 
-            if (string.IsNullOrEmpty(_filter) || b.FriendlyName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(filter) || b.FriendlyName.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 branches.Add(b);
         }
 

@@ -29,6 +29,7 @@ public partial class AddWorktree : UserControl
             return;
 
         var options = new FolderPickerOpenOptions() { AllowMultiple = false };
+        var popup = (ViewModels.Popup)DataContext!;
         try
         {
             var selected = await toplevel.StorageProvider.OpenFolderPickerAsync(options);
@@ -36,7 +37,7 @@ public partial class AddWorktree : UserControl
             {
                 var folder = selected[0];
                 var folderPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder.Path.ToString();
-                TxtLocation.Text = folderPath.TrimEnd('\\', '/');
+                TxtLocation.Text = popup.KeepPath(folderPath.TrimEnd('\\', '/'));
             }
         }
         catch (Exception exception)

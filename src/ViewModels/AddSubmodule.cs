@@ -65,6 +65,12 @@ public class AddSubmodule : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Url = Url?.Trim();
+        RelativePath = RelativePath?.Trim();
+    }
+
     /// <summary>
     /// 確定処理。git submodule addコマンドを実行してサブモジュールを追加する。
     /// </summary>

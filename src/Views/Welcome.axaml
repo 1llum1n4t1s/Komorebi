@@ -21,6 +21,7 @@
       <!-- Search Box -->
       <TextBox Grid.Row="0"
                x:Name="SearchBox"
+               v:TextBoxTrim.IsEnabled="False"
                Height="32"
                Padding="0"
                CornerRadius="16"

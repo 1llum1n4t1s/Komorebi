@@ -800,12 +800,13 @@ public partial class CommitDetail : ObservableObject, IDisposable
 
             // フィルタが設定されている場合はフィルタを適用する
             var visible = changes;
-            if (!string.IsNullOrWhiteSpace(_searchChangeFilter))
+            var filter = _searchChangeFilter?.Trim();
+            if (!string.IsNullOrEmpty(filter))
             {
                 visible = [];
                 foreach (var c in changes)
                 {
-                    if (c.Path.Contains(_searchChangeFilter, StringComparison.OrdinalIgnoreCase))
+                    if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                         visible.Add(c);
                 }
             }
@@ -924,7 +925,8 @@ public partial class CommitDetail : ObservableObject, IDisposable
     /// </summary>
     private void RefreshVisibleChanges()
     {
-        if (string.IsNullOrEmpty(_searchChangeFilter))
+        var filter = _searchChangeFilter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             // フィルタなしの場合は全変更を表示する
             VisibleChanges = _changes;
@@ -935,7 +937,7 @@ public partial class CommitDetail : ObservableObject, IDisposable
             List<Models.Change> visible = [];
             foreach (var c in _changes)
             {
-                if (c.Path.Contains(_searchChangeFilter, StringComparison.OrdinalIgnoreCase))
+                if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(c);
             }
 
@@ -949,7 +951,7 @@ public partial class CommitDetail : ObservableObject, IDisposable
     /// </summary>
     private void RefreshRevisionSearchSuggestion()
     {
-        if (!string.IsNullOrEmpty(_revisionFileSearchFilter))
+        if (!string.IsNullOrWhiteSpace(_revisionFileSearchFilter))
         {
             if (_revisionFiles is null)
             {
@@ -976,7 +978,7 @@ public partial class CommitDetail : ObservableObject, IDisposable
                             _requestingRevisionFiles = false;
 
                             // フィルタが設定されている場合はサジェストを計算する
-                            if (!string.IsNullOrEmpty(_revisionFileSearchFilter))
+                            if (!string.IsNullOrWhiteSpace(_revisionFileSearchFilter))
                                 CalcRevisionFileSearchSuggestion();
                         }
                     });
@@ -995,6 +997,12 @@ public partial class CommitDetail : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Enter で検索するパス。実在する名前ならそのまま、手入力の値は前後空白を除く。</summary>
+    internal string GetRevisionFileSearchTerm() =>
+        _revisionFiles?.Contains(_revisionFileSearchFilter) == true
+            ? _revisionFileSearchFilter
+            : _revisionFileSearchFilter?.Trim();
+
     /// <summary>
     /// フィルタ文字列に基づいてサジェストリストを計算する。
     /// 最大100件まで返す。
@@ -1002,11 +1010,12 @@ public partial class CommitDetail : ObservableObject, IDisposable
     private void CalcRevisionFileSearchSuggestion()
     {
         List<string> suggestion = [];
+        var filter = _revisionFileSearchFilter.Trim();
         foreach (var file in _revisionFiles)
         {
             // フィルタ文字列を含み、かつ完全一致ではないファイルをサジェストに追加する
-            if (file.Contains(_revisionFileSearchFilter, StringComparison.OrdinalIgnoreCase) &&
-                file.Length != _revisionFileSearchFilter.Length)
+            if (file.Contains(filter, StringComparison.OrdinalIgnoreCase) &&
+                file.Length != filter.Length)
                 suggestion.Add(file);
 
             // サジェスト数の上限を100件とする

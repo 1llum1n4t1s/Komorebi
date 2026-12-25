@@ -218,6 +218,11 @@ public class CreateBranch : Popup
         return new ValidationResult(ValidationMessages.ContextInvalid);
     }
 
+    protected override void TrimInputs()
+    {
+        Name = Name?.Trim();
+    }
+
     /// <summary>
     /// ブランチ作成を実行する確認アクション。
     /// チェックアウトが有効な場合、ローカル変更の自動スタッシュ、サブモジュール更新、上流ブランチ設定も行う。

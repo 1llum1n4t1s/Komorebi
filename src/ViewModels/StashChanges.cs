@@ -72,6 +72,11 @@ public class StashChanges : Popup
         _changes = selectedChanges;
     }
 
+    protected override void TrimInputs()
+    {
+        Message = Message?.Trim();
+    }
+
     /// <summary>
     /// スタッシュ操作を実行する。選択ファイルの有無、OnlyStaged設定に応じて適切なスタッシュ方法を使用する。
     /// </summary>

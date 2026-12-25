@@ -110,6 +110,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="8,4,8,4">
           <TextBox Grid.Column="0"
                    x:Name="FilterBox"
+                   v:TextBoxTrim.IsEnabled="False"
                    Height="26"
                    BorderThickness="1"
                    CornerRadius="4"
@@ -514,6 +515,7 @@
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                   <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.Search}" Fill="{DynamicResource Brush.FG2}" Margin="0,0,4,0"/>
                   <TextBox x:Name="TxtSearchCommitsBox"
+                           v:TextBoxTrim.IsEnabled="False"
                            Grid.Column="1"
                            BorderThickness="0" Background="Transparent" Height="24"
                            FontSize="11" VerticalContentAlignment="Center"
@@ -625,6 +627,7 @@
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.Search}" Fill="{DynamicResource Brush.FG2}" Margin="0,0,4,0"/>
                 <TextBox x:Name="TxtSearchWorkingCopyBox"
+                         v:TextBoxTrim.IsEnabled="False"
                          Grid.Column="1"
                          BorderThickness="0" Background="Transparent" Height="24"
                          FontSize="11" VerticalContentAlignment="Center"
@@ -649,6 +652,7 @@
                 <TextBox Grid.Column="1"
                          BorderThickness="0" Background="Transparent" Height="24"
                          FontSize="11" VerticalContentAlignment="Center"
+                         v:TextBoxTrim.IsEnabled="False"
                          PlaceholderText="{DynamicResource Text.Repository.SearchStashes}"
                          Text="{Binding StashesPageVM.SearchFilter, Mode=TwoWay}"/>
                 <Button Grid.Column="2" Classes="icon_button" Focusable="False"

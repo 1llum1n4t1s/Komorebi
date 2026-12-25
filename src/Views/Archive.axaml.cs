@@ -32,9 +32,10 @@ public partial class Archive : UserControl
             FileTypeChoices = [new FilePickerFileType("ZIP") { Patterns = ["*.zip"] }]
         };
 
+        var popup = (ViewModels.Popup)DataContext!;
         var selected = await toplevel.StorageProvider.SaveFilePickerAsync(options);
         if (selected is not null)
-            TxtSaveFile.Text = selected.Path.LocalPath;
+            TxtSaveFile.Text = popup.KeepPath(selected.Path.LocalPath);
 
         e.Handled = true;
     }

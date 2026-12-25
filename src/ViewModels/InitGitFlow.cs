@@ -133,6 +133,12 @@ public partial class InitGitFlow : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Master = Master?.Trim();
+        Develop = Develop?.Trim();
+    }
+
     /// <summary>
     /// 確認ボタン押下時の処理。必要なブランチを作成してからGit Flowを初期化する。
     /// </summary>

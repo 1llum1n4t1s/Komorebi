@@ -57,7 +57,7 @@ public partial class OpenLocalRepository : UserControl
             if (selected.Count == 1)
             {
                 var folder = selected[0];
-                vm.RepoPath = folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString();
+                vm.RepoPath = vm.KeepPath(folder is { Path: { IsAbsoluteUri: true } path } ? path.LocalPath : folder?.Path.ToString());
             }
         }
         catch (Exception exception)

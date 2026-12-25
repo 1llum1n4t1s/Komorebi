@@ -84,6 +84,7 @@
                 <Grid RowDefinitions="36,Auto">
                   <TextBox Grid.Row="0"
                            x:Name="PART_TextFilter"
+                           v:TextBoxTrim.IsEnabled="False"
                            Height="24"
                            Margin="6,0"
                            BorderThickness="1"

@@ -33,6 +33,7 @@ public class PushToNewBranch : ObservableValidator
     [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode")]
     public bool Check()
     {
+        BranchName = BranchName.Trim();
         ValidateAllProperties();
         return !HasErrors;
     }

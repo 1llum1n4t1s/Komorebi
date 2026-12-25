@@ -436,7 +436,8 @@ public class RevisionCompare : ObservableObject, IDisposable
         if (IsLoading || _changes is null)
             return;
 
-        if (string.IsNullOrEmpty(_searchFilter))
+        var filter = _searchFilter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             VisibleChanges = _changes;
         }
@@ -445,7 +446,7 @@ public class RevisionCompare : ObservableObject, IDisposable
             List<Models.Change> visible = [];
             foreach (var c in _changes)
             {
-                if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+                if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(c);
             }
 

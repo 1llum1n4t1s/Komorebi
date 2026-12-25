@@ -62,6 +62,7 @@ public class Popup : ObservableValidator, Models.ICommandLogReceiver
         private readonly CancellationTokenSource _source = new();
     }
 
+    private readonly Models.PickedPaths _pickedPaths = new();
     private bool _canTerminate;
     private bool _isTerminating;
     private CancellationTokenSource _cancellation;
@@ -90,11 +91,26 @@ public class Popup : ObservableValidator, Models.ICommandLogReceiver
     [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode")]
     public bool Check()
     {
+        // 検証と実行が同じ値を見るように、先に入力値の前後空白を落とす。
+        TrimInputs();
         if (HasErrors)
             return false;
         ValidateAllProperties();
         return !HasErrors;
     }
+
+    /// <summary>
+    /// 入力値の前後空白を取り除く。自由入力欄を持つダイアログがオーバーライドする。
+    /// </summary>
+    protected virtual void TrimInputs()
+    {
+    }
+
+    /// <summary>選択ダイアログなどで指定した実在パスを覚える。</summary>
+    public string KeepPath(string path) => _pickedPaths.Keep(path);
+
+    /// <summary>覚えたパスはそのまま、手入力の値は前後空白を取り除く。</summary>
+    protected string TrimPath(string value) => _pickedPaths.Trim(value);
 
     /// <summary>
     /// コマンドログのデータを受信し、進捗説明を更新する。

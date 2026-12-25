@@ -85,12 +85,13 @@ public class MergeCommandPalette : ICommandPalette
 
         // 現在のブランチを除外し、フィルタに一致するブランチを収集
         List<Models.Branch> branches = [];
+        var filter = _filter?.Trim();
         foreach (var b in _repo.Branches)
         {
             if (b == current)
                 continue;
 
-            if (string.IsNullOrEmpty(_filter) || b.FriendlyName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(filter) || b.FriendlyName.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 branches.Add(b);
         }
 

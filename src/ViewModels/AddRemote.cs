@@ -138,6 +138,12 @@ public class AddRemote : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Name = Name?.Trim();
+        Url = Url?.Trim();
+    }
+
     /// <summary>
     /// 確定処理。リモートを追加し、SSH鍵の設定とフェッチを実行する。
     /// </summary>

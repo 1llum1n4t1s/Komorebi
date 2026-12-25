@@ -458,12 +458,13 @@ public class Compare : ObservableObject
 
             // フィルタが設定されている場合はフィルタを適用する
             var visible = _changes;
-            if (!string.IsNullOrWhiteSpace(_searchFilter))
+            var filter = _searchFilter?.Trim();
+            if (!string.IsNullOrEmpty(filter))
             {
                 visible = [];
                 foreach (var c in _changes)
                 {
-                    if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+                    if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                         visible.Add(c);
                 }
             }
@@ -492,7 +493,8 @@ public class Compare : ObservableObject
         if (_changes is null)
             return;
 
-        if (string.IsNullOrEmpty(_searchFilter))
+        var filter = _searchFilter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             // フィルタなしの場合は全変更を表示する
             VisibleChanges = _changes;
@@ -503,7 +505,7 @@ public class Compare : ObservableObject
             List<Models.Change> visible = [];
             foreach (var c in _changes)
             {
-                if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+                if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(c);
             }
 

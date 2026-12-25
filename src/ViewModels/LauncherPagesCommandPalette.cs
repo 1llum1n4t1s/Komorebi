@@ -176,14 +176,15 @@ public class LauncherPagesCommandPalette : ICommandPalette
     /// <summary>アクティブタブ以外でフィルタに合致するタブを収集する。</summary>
     private void CollectVisiblePages(List<LauncherPage> pages)
     {
+        var filter = _searchFilter?.Trim();
         foreach (var page in _launcher.Pages)
         {
             if (page == _launcher.ActivePage)
                 continue;
 
-            if (string.IsNullOrEmpty(_searchFilter) ||
-                page.Node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
-                (page.Node.IsRepository && page.Node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase)))
+            if (string.IsNullOrEmpty(filter) ||
+                page.Node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                (page.Node.IsRepository && page.Node.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)))
                 pages.Add(page);
         }
     }
@@ -202,9 +203,10 @@ public class LauncherPagesCommandPalette : ICommandPalette
             if (_opened.Contains(node.Id))
                 continue;
 
-            if (string.IsNullOrEmpty(_searchFilter) ||
-                node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
-                node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+            var filter = _searchFilter?.Trim();
+            if (string.IsNullOrEmpty(filter) ||
+                node.Id.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 outs.Add(node);
         }
     }

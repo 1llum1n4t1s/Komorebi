@@ -167,7 +167,8 @@ public class SubmoduleRevisionCompare : ObservableObject
         if (IsLoading || _changes == null)
             return;
 
-        if (string.IsNullOrEmpty(_searchFilter))
+        var filter = _searchFilter?.Trim();
+        if (string.IsNullOrEmpty(filter))
         {
             VisibleChanges = _changes;
         }
@@ -176,7 +177,7 @@ public class SubmoduleRevisionCompare : ObservableObject
             List<Models.Change> visible = [];
             foreach (var c in _changes)
             {
-                if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+                if (c.Path.Contains(filter, StringComparison.OrdinalIgnoreCase))
                     visible.Add(c);
             }
 

@@ -194,14 +194,18 @@ public class SearchCommitContext : ObservableObject, IDisposable
 
         var generation = ++_searchGeneration;
         ++_suggestionGeneration;
-        var filter = _filter;
         var method = (Models.CommitSearchMethod)_method;
+        var trimmed = _filter?.Trim();
+        // 変更内容の検索は正規表現なので空白も条件。パスは実在する名前ならそのまま探す。
+        var keepRaw = method == Models.CommitSearchMethod.ByContent ||
+            (method == Models.CommitSearchMethod.ByPath && _worktreeFiles?.Contains(_filter) == true);
+        var filter = keepRaw ? _filter : trimmed;
         var onlyCurrentBranch = _onlySearchCurrentBranch;
         var repoPath = repo.FullPath;
         Results = null;
         Selected = null;
         Suggestions = null;
-        IsQuerying = !string.IsNullOrEmpty(filter);
+        IsQuerying = !string.IsNullOrEmpty(trimmed);
         if (!IsQuerying)
             return Task.CompletedTask;
 
@@ -346,7 +350,8 @@ public class SearchCommitContext : ObservableObject, IDisposable
                 return;
             }
 
-            if (_users.Count == 0 || _filter.Length < 2)
+            var term = _filter.Trim();
+            if (_users.Count == 0 || term.Length < 2)
             {
                 Suggestions = null;
                 return;
@@ -355,8 +360,8 @@ public class SearchCommitContext : ObservableObject, IDisposable
             List<object> matchedUsers = [];
             foreach (var user in _users)
             {
-                if (user.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase) ||
-                    user.Email.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (user.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    user.Email.Contains(term, StringComparison.OrdinalIgnoreCase))
                     matchedUsers.Add(user);
             }
 
@@ -385,7 +390,8 @@ public class SearchCommitContext : ObservableObject, IDisposable
                 return;
             }
 
-            if (_worktreeFiles.Count == 0 || _filter.Length < 3)
+            var term = _filter.Trim();
+            if (_worktreeFiles.Count == 0 || term.Length < 3)
             {
                 Suggestions = null;
                 return;
@@ -394,7 +400,7 @@ public class SearchCommitContext : ObservableObject, IDisposable
             List<object> matchedFiles = [];
             foreach (var file in _worktreeFiles)
             {
-                if (file.Contains(_filter, StringComparison.OrdinalIgnoreCase) && file.Length != _filter.Length)
+                if (file.Contains(term, StringComparison.OrdinalIgnoreCase) && file.Length != term.Length)
                 {
                     matchedFiles.Add(file);
                     if (matchedFiles.Count > 100)

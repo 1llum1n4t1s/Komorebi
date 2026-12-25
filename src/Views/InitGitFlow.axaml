@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Komorebi.ViewModels"
+             xmlns:v="using:Komorebi.Views"
              mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
              x:Class="Komorebi.Views.InitGitFlow"
              x:DataType="vm:InitGitFlow">
@@ -51,6 +52,7 @@
                Height="26"
                VerticalAlignment="Center"
                CornerRadius="3"
+               v:TextBoxTrim.IsEnabled="False"
                Text="{Binding FeaturePrefix, Mode=TwoWay}"/>
 
       <TextBlock Grid.Row="4" Grid.Column="0"
@@ -61,6 +63,7 @@
                Height="26"
                VerticalAlignment="Center"
                CornerRadius="3"
+               v:TextBoxTrim.IsEnabled="False"
                Text="{Binding ReleasePrefix, Mode=TwoWay}"/>
 
       <TextBlock Grid.Row="5" Grid.Column="0"
@@ -71,6 +74,7 @@
                Height="26"
                VerticalAlignment="Center"
                CornerRadius="3"
+               v:TextBoxTrim.IsEnabled="False"
                Text="{Binding HotfixPrefix, Mode=TwoWay}"/>
 
       <TextBlock Grid.Row="6" Grid.Column="0"
@@ -82,6 +86,7 @@
                VerticalAlignment="Center"
                CornerRadius="3"
                PlaceholderText="{DynamicResource Text.Optional}"
+               v:TextBoxTrim.IsEnabled="False"
                Text="{Binding TagPrefix, Mode=TwoWay}"/>
     </Grid>
   </StackPanel>

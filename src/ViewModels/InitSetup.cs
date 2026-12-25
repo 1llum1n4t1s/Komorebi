@@ -36,6 +36,11 @@ public class InitSetup : Popup
         set => SetProperty(ref _defaultCloneDir, value, true);
     }
 
+    protected override void TrimInputs()
+    {
+        DefaultCloneDir = TrimPath(DefaultCloneDir) ?? string.Empty;
+    }
+
     /// <summary>
     /// 確認ボタン押下時の処理。ロケールとクローンディレクトリをPreferencesに保存し、
     /// 指定ディレクトリ内のリポジトリを自動スキャンする。

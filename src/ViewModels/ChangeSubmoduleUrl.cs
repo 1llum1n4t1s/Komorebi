@@ -57,6 +57,11 @@ public class ChangeSubmoduleUrl : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        Url = Url?.Trim();
+    }
+
     /// <summary>
     /// 確定処理。サブモジュールのURLが変更されていれば、git submodule set-urlを実行する。
     /// </summary>

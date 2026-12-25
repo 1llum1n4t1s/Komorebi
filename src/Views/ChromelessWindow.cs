@@ -164,6 +164,15 @@ public class ChromelessWindow : Window
     }
 
     /// <summary>
+    /// 入力欄にフォーカスを残したまま閉じる場合も、派生クラスの保存より先に入力を確定する。
+    /// </summary>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        TextBoxTrim.CommitPending(this);
+        base.OnClosing(e);
+    }
+
+    /// <summary>
     /// スクリーン構成（モニタ追加・削除、解像度変更、DPI 変更、リモートデスクトップ接続/再接続）が
     /// 変化した際に、最大化中のウィンドウを新しい WorkingArea に追従させる。
     /// 例: 接続元の 3440x1440 モニタから 2560x1440 モニタへリモートデスクトップを移動すると

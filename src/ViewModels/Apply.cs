@@ -125,6 +125,11 @@ public class Apply : Popup
         return ValidationResult.Success;
     }
 
+    protected override void TrimInputs()
+    {
+        PatchFile = TrimPath(PatchFile);
+    }
+
     /// <summary>
     /// 確定処理。git applyコマンドを実行してパッチを適用する。
     /// </summary>

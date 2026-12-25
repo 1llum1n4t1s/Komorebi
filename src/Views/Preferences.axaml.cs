@@ -16,6 +16,8 @@ namespace Komorebi.Views;
 /// </summary>
 public partial class Preferences : ChromelessWindow
 {
+    private readonly Models.PickedPaths _pickedPaths = new();
+
     /// <summary>
     /// gitのデフォルトユーザー名（user.name）。
     /// </summary>
@@ -306,7 +308,7 @@ public partial class Preferences : ChromelessWindow
                 changed = true;
 
             if (changed)
-                await new Commands.Config(null).SetAsync($"gpg.{GPGFormat.Value}.program", GPGExecutableFile);
+                await new Commands.Config(null).SetAsync($"gpg.{GPGFormat.Value}.program", _pickedPaths.Trim(GPGExecutableFile));
         }
 
         ViewModels.Preferences.Instance.Save();
@@ -391,7 +393,7 @@ public partial class Preferences : ChromelessWindow
         {
             var selected = await StorageProvider.OpenFilePickerAsync(options);
             if (selected is { Count: 1 })
-                GPGExecutableFile = selected[0].Path.LocalPath;
+                GPGExecutableFile = _pickedPaths.Keep(selected[0].Path.LocalPath);
         }
         catch (Exception ex)
         {
@@ -484,7 +486,7 @@ public partial class Preferences : ChromelessWindow
             changed = true;
 
         if (changed)
-            await new Commands.Config(null).SetAsync(key, value);
+            await new Commands.Config(null).SetAsync(key, value?.Trim());
     }
 
     /// <summary>

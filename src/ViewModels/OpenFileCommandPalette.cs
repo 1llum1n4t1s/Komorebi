@@ -109,7 +109,8 @@ public class OpenFileCommandPalette : ICommandPalette
     {
         if (_repoFiles is { Count: > 0 })
         {
-            if (string.IsNullOrEmpty(_filter))
+            var filter = _filter?.Trim();
+            if (string.IsNullOrEmpty(filter))
             {
                 VisibleFiles = _repoFiles;
 
@@ -123,7 +124,7 @@ public class OpenFileCommandPalette : ICommandPalette
 
                 foreach (var f in _repoFiles)
                 {
-                    if (f.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                    if (f.Contains(filter, StringComparison.OrdinalIgnoreCase))
                         visible.Add(f);
                 }
 

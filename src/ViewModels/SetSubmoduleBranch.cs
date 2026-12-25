@@ -35,6 +35,12 @@ public class SetSubmoduleBranch : Popup
         Submodule = submodule;
     }
 
+    protected override void TrimInputs()
+    {
+        if (ChangeTo != Submodule.Branch)
+            ChangeTo = ChangeTo?.Trim() ?? string.Empty;
+    }
+
     /// <summary>
     /// ブランチ変更操作を実行する。変更がない場合はスキップする。
     /// </summary>
