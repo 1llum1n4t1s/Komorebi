@@ -5,6 +5,14 @@
 - `ContentControl + DataTemplate` の切替と Repository の VM 保持を維持する（[設計](../design/ui-and-data-flow.md)）。View の `DataContext` 変更時は旧 VM のイベント購読を解除し、新 VM に付け直す。VM に属する状態を code-behind に保持しない。
 - Fetch/Pull/Push は `ModifierButton` の `Click` 経由で処理する。ポインターの `Tapped` だけに依存せず、Enter・Space・UIA でも同じ操作へ一度だけ到達させる。修飾キーは `ClickModifiers` から取得する。
 
+### 入力欄の前後空白
+
+[TextBoxTrim](../../src/Views/TextBoxTrim.cs) が、利用者の編集した単一行の欄を確定時（フォーカス移動・Enter・ウィンドウを閉じる操作）に trim する。入力中の書き換えと、編集していない既存値の変更はしない（前後に空白を持つ実在の名前が別物になるため）。欄やダイアログを足すときは次に合わせる。
+
+- 空白に意味がある欄と、入力に追従する検索・絞り込み欄は `v:TextBoxTrim.IsEnabled="False"` にし、絞り込みは比較に使う語だけを trim する。パスワード・複数行の欄は既定で対象外なので、trim したい場合だけ `True` にする。
+- 自由入力欄を持つ `Popup` は `TrimInputs()` を override する。検証と実行が同じ値を見るようにするため。
+- 選択ダイアログやドロップで得たパスは `KeepPath`（Popup 以外は `Models.PickedPaths`）で覚え、手入力の値だけを `TrimPath` で整える。
+
 ### Localization
 
 `src/Resources/Locales/en_US.axaml` を基準に全言語のキーを揃え、`build/scripts/localization-check.js` で検証する。キーは `Text.Category.Name` 形式。言語追加時は `Models/Locales.cs` の `Locale.Supported` と `App.axaml` の `ResourceInclude` を更新する。`App.SetLocale()` で辞書を切り替え、初回は `Preferences.DetectedLocale` を初期値として `InitSetup` で利用者が確認・変更する。
